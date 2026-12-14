@@ -1,0 +1,9 @@
+[package]
+name = "veyro-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "VEYRO: saf paket / DNS / TLS / saglik mantigi (I/O yok, unsafe yok)."
+
+[dependencies]
+serde_json = "1"

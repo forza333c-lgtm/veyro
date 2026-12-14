@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    VEYRO: orijinal VEYRO penceresi + veyro_engine.dll.
+    App\ ve Assets\ orijinal ..\..\app\src\Veyro klasorunden alinmistir ve onunla ayni kalir: build\Test-UiParity.ps1
+    her derlemede denetler. x64: motor ve WinDivert 2.2 64 bittir.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net472</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>VEYRO</AssemblyName>
+    <RootNamespace>Veyro</RootNamespace>
+    <ApplicationIcon>Assets\veyro.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <StartupObject>Veyro.Program</StartupObject>
+    <GenerateSupportedRuntime>true</GenerateSupportedRuntime>
+    <AssemblyTitle>VEYRO</AssemblyTitle>
+    <Description>VEYRO - Discord erisim araci</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <Reference Include="System.Runtime.Serialization" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\logo.png" />
+    <Resource Include="Assets\veyro.ico" />
+  </ItemGroup>
+</Project>

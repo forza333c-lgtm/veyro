@@ -1,0 +1,521 @@
+<Window x:Class="Veyro.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="VEYRO" Width="800" Height="612"
+        WindowStartupLocation="CenterScreen" ResizeMode="CanMinimize"
+        WindowStyle="None" Background="#0B1020" Foreground="#E8ECF8"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        Icon="pack://application:,,,/Assets/veyro.ico">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="46" ResizeBorderThickness="0" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Theme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Border BorderBrush="#1C2440" BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="46" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- title bar -->
+            <Grid Grid.Row="0" Margin="14,0,8,0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- logo drawn for its real size (17x24 px): straight edges sit exactly on pixels, so it stays sharp -->
+                    <Canvas Width="17" Height="24" Margin="4,0,0,0" VerticalAlignment="Center">
+                        <Canvas.Resources><LinearGradientBrush x:Key="Mark" MappingMode="Absolute" StartPoint="0,0" EndPoint="0,24"><GradientStop Color="#38C8FF" Offset="0" /><GradientStop Color="#2D68F6" Offset="0.45" /><GradientStop Color="#8B3DF5" Offset="0.9" /></LinearGradientBrush></Canvas.Resources>
+                        <Path Fill="{StaticResource Mark}" Data="M4,6 L0,10 L0,16 L4,19.5 Z" />
+                        <Path Fill="{StaticResource Mark}" Data="M6,4 L10,0 L10,23 L9.6,24 L9.2,19 L8.6,17.8 L6,15 Z" />
+                        <Path Fill="{StaticResource Mark}" Data="M12,5.5 L17,9.8 L17,16.5 L12,20.8 Z" />
+                    </Canvas>
+                    <TextBlock Text="VEYRO" Margin="10,0,0,0" FontWeight="Bold" FontSize="14.5" VerticalAlignment="Center"
+                               TextOptions.TextRenderingMode="Grayscale" Foreground="#F1F4FB" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Style="{StaticResource ChromeButton}" Content="&#xE921;" ToolTip="Simge durumuna küçült" Click="Minimize_Click" />
+                    <Button Style="{StaticResource ChromeButton}" Content="&#xE8BB;" ToolTip="Pencereyi kapat (VEYRO arka planda çalışmaya devam eder)" Click="Close_Click" />
+                </StackPanel>
+            </Grid>
+
+            <!-- main view (2.4.0): Bilgisayarınız -> VEYRO -> Discord bridge, four values, three setting cards -->
+            <Grid x:Name="MainContent" Grid.Row="1" Margin="22,2,22,10" RenderTransformOrigin="0.5,0" Loaded="Bridge_Loaded">
+                <Grid.RenderTransform><TranslateTransform x:Name="EnterShift" /></Grid.RenderTransform>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- status card with the bridge -->
+                <Border Grid.Row="0" CornerRadius="18" BorderThickness="1" BorderBrush="#27315A" ClipToBounds="True">
+                    <Border.Background>
+                        <RadialGradientBrush Center="0.5,0.32" GradientOrigin="0.5,0.32" RadiusX="0.62" RadiusY="0.9">
+                            <GradientStop Color="#1A2350" Offset="0" />
+                            <GradientStop Color="#121836" Offset="0.55" />
+                            <GradientStop Color="#0F142B" Offset="1" />
+                        </RadialGradientBrush>
+                    </Border.Background>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- the bridge: lines and moving dots are drawn by MainWindow.Bridge.cs -->
+                        <Canvas Width="756" Height="190" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,4,0,0">
+                            <!-- soft static halo (never animated: cheap) -->
+                            <Ellipse Width="260" Height="260" Canvas.Left="248" Canvas.Top="-22" IsHitTestVisible="False">
+                                <Ellipse.Fill>
+                                    <RadialGradientBrush>
+                                        <GradientStop Color="#332F4FD8" Offset="0" />
+                                        <GradientStop Color="#002F4FD8" Offset="1" />
+                                    </RadialGradientBrush>
+                                </Ellipse.Fill>
+                            </Ellipse>
+                            <Ellipse x:Name="Glow" Width="170" Height="170" Canvas.Left="293" Canvas.Top="23" Opacity="0.55" IsHitTestVisible="False">
+                                <Ellipse.Fill>
+                                    <RadialGradientBrush>
+                                        <GradientStop x:Name="GlowColor" Color="#667C5CFF" Offset="0" />
+                                        <GradientStop Color="#007C5CFF" Offset="1" />
+                                    </RadialGradientBrush>
+                                </Ellipse.Fill>
+                            </Ellipse>
+                            <Canvas x:Name="BridgeLines" IsHitTestVisible="False" />
+
+                            <!-- Bilgisayarınız -->
+                            <Border Canvas.Left="83" Canvas.Top="72" Width="72" Height="72" CornerRadius="18" Background="#1A2244" BorderBrush="#2E3A6A" BorderThickness="1">
+                                <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE7F8;" FontSize="26" Foreground="#C9D2F0" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Canvas.Left="39" Canvas.Top="154" Width="160" TextAlignment="Center" Text="Bilgisayarınız" Foreground="#D5DBEF" FontSize="13" />
+
+                            <!-- Discord -->
+                            <Border Canvas.Left="601" Canvas.Top="72" Width="72" Height="72" CornerRadius="18" Background="#1A2244" BorderBrush="#2E3A6A" BorderThickness="1">
+                                <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE8F2;" FontSize="26" Foreground="#C9D2F0" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Canvas.Left="557" Canvas.Top="154" Width="160" TextAlignment="Center" Text="Discord" Foreground="#D5DBEF" FontSize="13" />
+
+                            <!-- VEYRO in the middle: ring = state colour; the mark itself is the pause / start switch -->
+                            <Grid Canvas.Left="320" Canvas.Top="50" Width="116" Height="116">
+                                <Ellipse>
+                                    <Ellipse.Fill>
+                                        <RadialGradientBrush>
+                                            <GradientStop Color="#1C2552" Offset="0" />
+                                            <GradientStop Color="#111735" Offset="1" />
+                                        </RadialGradientBrush>
+                                    </Ellipse.Fill>
+                                </Ellipse>
+                                <Ellipse x:Name="Ring" StrokeThickness="3" RenderTransformOrigin="0.5,0.5">
+                                    <Ellipse.Stroke>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop x:Name="RingA" Color="#7C5CFF" Offset="0" />
+                                            <GradientStop x:Name="RingB" Color="#22D3EE" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Ellipse.Stroke>
+                                    <Ellipse.RenderTransform><RotateTransform x:Name="RingRotate" /></Ellipse.RenderTransform>
+                                </Ellipse>
+                                <Grid x:Name="PowerButton" Width="90" Height="90" Background="Transparent" Cursor="Hand"
+                                      ToolTip="Duraklat / Başlat" MouseLeftButtonUp="Power_Click" RenderTransformOrigin="0.5,0.5">
+                                    <Grid.RenderTransform><ScaleTransform x:Name="LogoScale" /></Grid.RenderTransform>
+                                    <Viewbox Width="44" Height="62" Stretch="Uniform">
+                                        <Viewbox.CacheMode><BitmapCache SnapsToDevicePixels="True" /></Viewbox.CacheMode>
+                                        <Canvas Width="17" Height="24">
+                                            <Canvas.Effect>
+                                                <DropShadowEffect x:Name="PowerGlow" BlurRadius="14" ShadowDepth="0" Opacity="0.7" Color="#7C5CFF" />
+                                            </Canvas.Effect>
+                                            <Path Data="M4,6 L0,10 L0,16 L4,19.5 Z M6,4 L10,0 L10,23 L9.6,24 L9.2,19 L8.6,17.8 L6,15 Z M12,5.5 L17,9.8 L17,16.5 L12,20.8 Z">
+                                                <Path.Fill>
+                                                    <LinearGradientBrush MappingMode="Absolute" StartPoint="0,24" EndPoint="0,0">
+                                                        <GradientStop x:Name="PowerA" Color="#A78BFA" Offset="0" />
+                                                        <GradientStop x:Name="PowerB" Color="#22D3EE" Offset="1" />
+                                                    </LinearGradientBrush>
+                                                </Path.Fill>
+                                            </Path>
+                                        </Canvas>
+                                    </Viewbox>
+                                </Grid>
+                                <!-- small state badge (only for warning / problem) -->
+                                <Border x:Name="Badge" Width="26" Height="26" CornerRadius="13" Background="#121836" BorderThickness="3" BorderBrush="#121836"
+                                        HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,4,4" Visibility="Collapsed">
+                                    <Border x:Name="BadgeFill" CornerRadius="10" Background="#FBBF24">
+                                        <TextBlock x:Name="StatusGlyph" FontFamily="{StaticResource Icons}" FontSize="10" Text="&#xE7BA;"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#0B1020" />
+                                    </Border>
+                                </Border>
+                            </Grid>
+                        </Canvas>
+
+                        <!-- state text + pause button -->
+                        <Grid Grid.Row="1" Margin="32,0,32,24">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                                <TextBlock x:Name="StatusTitle" Text="Hazırlanıyor…" FontSize="24" FontWeight="SemiBold"
+                                           FontFamily="Segoe UI Variable Display, Segoe UI" TextOptions.TextFormattingMode="Ideal" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="StatusText" Text="Hazırlanıyor" Foreground="#9AA3C0" FontSize="13.5"
+                                           TextWrapping="Wrap" Margin="0,3,0,0" MaxHeight="38" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <Button x:Name="ToggleButton" Grid.Column="1" Style="{StaticResource PrimaryButton}" Background="#232C4A"
+                                    Width="150" VerticalAlignment="Center" Click="Toggle_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock x:Name="ToggleGlyph" FontFamily="{StaticResource Icons}" Text="&#xE769;" FontSize="14" VerticalAlignment="Center" Margin="0,1,10,0" />
+                                    <TextBlock x:Name="ToggleText" Text="Duraklat" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- four values in one row -->
+                <UniformGrid Grid.Row="1" Columns="4" Margin="0,12,0,0">
+                    <Border Style="{StaticResource CardBorder}" Padding="18,11" Margin="0,0,6,0">
+                        <StackPanel>
+                            <TextBlock Text="Bağlantı" Foreground="#9AA3C0" FontSize="12.5" />
+                            <TextBlock x:Name="ConnValue" Text="—" Style="{StaticResource StatValue}" FontSize="20" Margin="0,3,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource CardBorder}" Padding="18,11" Margin="3,0,3,0">
+                        <StackPanel>
+                            <TextBlock Text="Sağlık" Foreground="#9AA3C0" FontSize="12.5" />
+                            <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                <Ellipse x:Name="HealthDot" Width="9" Height="9" Fill="#34D399" Visibility="Collapsed" />
+                                <TextBlock x:Name="HealthValue" Text="—" FontSize="20" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource CardBorder}" Padding="18,11" Margin="3,0,3,0">
+                        <StackPanel>
+                            <TextBlock Text="DNS" Foreground="#9AA3C0" FontSize="12.5" />
+                            <TextBlock x:Name="DnsValue" Text="—" Style="{StaticResource StatValue}" FontSize="20" Margin="0,3,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource CardBorder}" Padding="18,11" Margin="6,0,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Süre" Foreground="#9AA3C0" FontSize="12.5" />
+                            <TextBlock x:Name="UptimeValue" Text="—" Style="{StaticResource StatValue}" FontSize="20" Margin="0,3,0,0" />
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <!-- three setting cards -->
+                <UniformGrid Grid.Row="2" Columns="3" Margin="0,12,0,0">
+                    <Border Style="{StaticResource CardBorder}" Padding="18,14,18,14" Margin="0,0,6,0">
+                        <Grid>
+                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                            <TextBlock FontFamily="{StaticResource Icons}" Text="&#xEA8F;" FontSize="17" Foreground="#9FB0E8" VerticalAlignment="Center" />
+                            <CheckBox x:Name="TraySwitch" Style="{StaticResource Switch}" HorizontalAlignment="Right" VerticalAlignment="Center" Click="Tray_Click" />
+                            <TextBlock Grid.Row="1" Text="Bildirim alanında simge" FontWeight="SemiBold" FontSize="13.5" Margin="0,12,0,0" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Row="2" Text="Saatin yanında görünür" Foreground="#9AA3C0" FontSize="12" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
+                        </Grid>
+                    </Border>
+                    <Border Style="{StaticResource CardBorder}" Padding="18,14,18,14" Margin="3,0,3,0">
+                        <Grid>
+                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                            <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE7E8;" FontSize="17" Foreground="#9FB0E8" VerticalAlignment="Center" />
+                            <CheckBox x:Name="AutoStartSwitch" Style="{StaticResource Switch}" HorizontalAlignment="Right" VerticalAlignment="Center" Click="AutoStart_Click" />
+                            <TextBlock Grid.Row="1" Text="Windows açılınca başlat" FontWeight="SemiBold" FontSize="13.5" Margin="0,12,0,0" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Row="2" Text="Arka planda çalışır" Foreground="#9AA3C0" FontSize="12" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
+                        </Grid>
+                    </Border>
+                    <!-- RUST:begin connection method -->
+                    <Border Style="{StaticResource CardBorder}" Padding="18,14,18,14" Margin="6,0,0,0">
+                        <Grid x:Name="MethodSetting" IsVisibleChanged="MethodSetting_VisibleChanged">
+                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                            <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE8AB;" FontSize="17" Foreground="#9FB0E8" VerticalAlignment="Center" />
+                            <Button Content="Değiştir" Style="{StaticResource DialogButton}" Height="26" MinWidth="74" Padding="12,0" FontSize="12"
+                                    FocusVisualStyle="{x:Null}" HorizontalAlignment="Right" VerticalAlignment="Center" Click="Method_Click" />
+                            <TextBlock Grid.Row="1" Text="Bağlantı yöntemi" FontWeight="SemiBold" FontSize="13.5" Margin="0,12,0,0" />
+                            <TextBlock x:Name="MethodSummary" Grid.Row="2" Text="Otomatik (önerilir)" Foreground="#9AA3C0" FontSize="12" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
+                        </Grid>
+                    </Border>
+                    <!-- RUST:end -->
+                </UniformGrid>
+
+                <!-- footer -->
+                <Grid Grid.Row="3" Margin="0,10,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource LinkButton}" Click="Help_Click" ToolTip="Bağlantı sorunlarında ne yapılacağını gösterir">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE897;" Margin="0,2,7,0" />
+                                <TextBlock Text="Yardım" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource LinkButton}" Click="Logs_Click" ToolTip="Olay kayıtlarını göster" Margin="4,0,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE81C;" Margin="0,2,7,0" />
+                                <TextBlock Text="Kayıtlar" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource LinkButton}" Click="Details_Click" ToolTip="Son 30 dakika, sürücü, yöntem ve ölçümler" Margin="4,0,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE946;" Margin="0,2,7,0" />
+                                <TextBlock Text="Ayrıntılar" />
+                            </StackPanel>
+                        </Button>
+                        <!-- shown only when a verified update is ready (MainWindow.Update.cs) -->
+                        <Button x:Name="UpdateButton" Style="{StaticResource LinkButton}" Click="Update_Click" Loaded="UpdateButton_Loaded" Visibility="Collapsed"
+                                ToolTip="Yeni VEYRO sürümü indirildi ve imzası doğrulandı" Margin="4,0,0,0" Foreground="#7DD3FC">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE896;" Margin="0,2,7,0" />
+                                <TextBlock x:Name="UpdateText" Text="Güncelleme hazır" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Right" Click="Exit_Click" ToolTip="VEYRO'yu tamamen kapatır">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE7E8;" Margin="0,2,7,0" />
+                            <TextBlock Text="Tamamen kapat" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Grid>
+
+            <!-- details page (slides over the main view): the technical lines of the old details card -->
+            <Grid x:Name="DetailsPanel" Grid.Row="1" Background="#0B1020" Visibility="Collapsed">
+                <Grid.RenderTransform><TranslateTransform x:Name="DetailsShift" /></Grid.RenderTransform>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid Margin="12,0,22,8">
+                    <Button Style="{StaticResource LinkButton}" Click="DetailsBack_Click" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE72B;" Margin="0,2,8,0" />
+                            <TextBlock Text="Geri" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock Text="Ayrıntılar" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <TextBlock x:Name="LastCheck" Text="" Style="{StaticResource StatLabel}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                </Grid>
+                <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="22,0,22,16" Padding="20,16">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Text="Yöntem" Foreground="{StaticResource Muted}" Margin="0,4,24,4" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" x:Name="StrategyValue" TextTrimming="CharacterEllipsis" Margin="0,4" />
+                        <TextBlock Grid.Row="1" Text="Sürücü" Foreground="{StaticResource Muted}" Margin="0,4,24,4" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" x:Name="DriverValue" Margin="0,4" />
+                        <TextBlock Grid.Row="2" Text="Bağlantılar" Foreground="{StaticResource Muted}" Margin="0,4,24,4" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" x:Name="ConnHint" Margin="0,4" />
+                        <TextBlock Grid.Row="3" Text="Kesilen / yanıtsız" Foreground="{StaticResource Muted}" Margin="0,4,24,4" />
+                        <TextBlock Grid.Row="3" Grid.Column="1" x:Name="FailValue" TextTrimming="CharacterEllipsis" Margin="0,4" />
+                        <TextBlock Grid.Row="4" Text="Sağlık" Foreground="{StaticResource Muted}" Margin="0,4,24,4" />
+                        <TextBlock Grid.Row="4" Grid.Column="1" x:Name="HealthHint" Margin="0,4" />
+                        <TextBlock Grid.Row="5" Text="DNS" Foreground="{StaticResource Muted}" Margin="0,4,24,4" />
+                        <TextBlock Grid.Row="5" Grid.Column="1" x:Name="DnsHint" Margin="0,4" />
+                        <TextBlock Grid.Row="6" Text="Kurtarma" Foreground="{StaticResource Muted}" Margin="0,4,24,4" />
+                        <TextBlock Grid.Row="6" Grid.Column="1" x:Name="RecoveryValue" TextTrimming="CharacterEllipsis" Margin="0,4" />
+                        <TextBlock Grid.Row="7" Text="Son olay" Foreground="{StaticResource Muted}" Margin="0,4,24,4" VerticalAlignment="Top" />
+                        <TextBlock Grid.Row="7" Grid.Column="1" x:Name="LastEvent" TextWrapping="Wrap" Margin="0,4" />
+                        <TextBlock Grid.Row="8" Grid.ColumnSpan="2" x:Name="UptimeHint" Visibility="Collapsed" />
+                        <!-- last 30 minutes chart (moved here from the main window in 2.4.0) and the latest events -->
+                        <Grid Grid.Row="8" Grid.ColumnSpan="2" Margin="0,10,0,0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="118" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Border Height="1" Background="{StaticResource CardLine}" VerticalAlignment="Top" />
+                            <TextBlock x:Name="ChartCaption" Text="Son 30 dakika" FontWeight="SemiBold" Margin="0,12,0,0" />
+                            <TextBlock x:Name="ChartSummary" Foreground="#8A93B2" FontSize="12" Margin="0,13,0,0" HorizontalAlignment="Right" />
+                            <Canvas x:Name="Chart" Grid.Row="1" Margin="-20,2,-20,0" ClipToBounds="True" IsVisibleChanged="Chart_VisibleChanged" SizeChanged="Chart_SizeChanged" />
+                            <TextBlock Grid.Row="2" Text="Son olaylar" FontWeight="SemiBold" Margin="0,8,0,4" />
+                            <Button Grid.Row="2" Style="{StaticResource LinkButton}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,4,-8,0"
+                                    Click="DetailsAllLogs_Click" FontSize="12">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Tüm kayıtlar" />
+                                    <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE72A;" FontSize="10" Margin="7,3,0,0" />
+                                </StackPanel>
+                            </Button>
+                            <ItemsControl x:Name="DetailsEvents" Grid.Row="3" ClipToBounds="True" VerticalAlignment="Top" SizeChanged="DetailsEvents_SizeChanged">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Height="22">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="14" />
+                                                <ColumnDefinition Width="62" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Ellipse Width="7" Height="7" Fill="{Binding Dot}" VerticalAlignment="Top" Margin="0,6,0,0" HorizontalAlignment="Left" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Time}" Foreground="#6E7798" FontSize="12" />
+                                            <TextBlock Grid.Column="2" Text="{Binding Text}" TextTrimming="CharacterEllipsis" FontSize="12" Foreground="#C9CFE3" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock x:Name="DetailsEventsEmpty" Grid.Row="3" Text="Bu oturumda henüz olay yok." Foreground="#6E7798" FontSize="12" Visibility="Collapsed" />
+                            <TextBlock x:Name="DetailsVersion" Grid.Row="4" Foreground="#4A5372" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Bottom" TextAlignment="Right" />
+                            <TextBlock Grid.Row="4" Foreground="#5E6788" FontSize="11.5" TextWrapping="Wrap" Margin="0,8,280,0"
+                                   Text="Pencereyi kapatınca VEYRO arka planda çalışmaya devam eder. Bu sayfadaki bilgiler yalnızca bu oturuma aittir." />
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- RUST:begin connection method page (slides over the main view, like the logs) -->
+            <Grid x:Name="MethodPanel" Grid.Row="1" Background="#0B1020" Visibility="Collapsed">
+                <Grid.RenderTransform><TranslateTransform x:Name="MethodShift" /></Grid.RenderTransform>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid Margin="12,0,22,8">
+                    <Button Style="{StaticResource LinkButton}" Click="MethodBack_Click" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE72B;" Margin="0,2,8,0" />
+                            <TextBlock Text="Geri" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock Text="Bağlantı yöntemi" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Grid>
+                <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="22,0,22,0" Padding="8,8,4,8">
+                    <ScrollViewer x:Name="MethodScroll" Style="{StaticResource OverlayScroll}">
+                        <ItemsControl x:Name="MethodList" Margin="0,0,14,0" />
+                    </ScrollViewer>
+                </Border>
+                <DockPanel Grid.Row="2" Margin="22,10,22,14">
+                    <Button x:Name="MethodTest" Content="Hepsini sına" Style="{StaticResource DialogButton}" Click="MethodTest_Click" />
+                    <TextBlock x:Name="MethodNote" Foreground="{StaticResource Muted}" FontSize="12" Margin="14,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" />
+                </DockPanel>
+            </Grid>
+            <!-- RUST:end -->
+
+            <!-- logs panel (slides over the main view) -->
+            <Grid x:Name="LogsPanel" Grid.Row="1" Background="#0B1020" Visibility="Collapsed">
+                <Grid.RenderTransform><TranslateTransform x:Name="LogsShift" /></Grid.RenderTransform>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid Margin="12,0,22,8">
+                    <Button Style="{StaticResource LinkButton}" Click="LogsBack_Click" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE72B;" Margin="0,2,8,0" />
+                            <TextBlock Text="Geri" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock Text="Kayıtlar" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Grid>
+                <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="22,0,22,0" Padding="4,8,4,8">
+                    <ScrollViewer x:Name="LogsScroll" Style="{StaticResource OverlayScroll}">
+                        <ItemsControl x:Name="LogsList" Margin="10,0,14,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="14" />
+                                            <ColumnDefinition Width="62" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Ellipse Width="7" Height="7" Fill="{Binding Dot}" VerticalAlignment="Top" Margin="0,6,0,0" HorizontalAlignment="Left" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Time}" Foreground="#6E7798" FontSize="12" />
+                                        <TextBlock Grid.Column="2" Text="{Binding Text}" TextWrapping="Wrap" FontSize="12" Foreground="#C9CFE3" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Border>
+                <Grid Grid.Row="2" Margin="22,10,22,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="LogsHint" Foreground="#5E6788" FontSize="11" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,16,0"
+                               Text="Bu oturumun olayları. Kayıtlarda VEYRO'nun durumu ve Discord sunucu adları bulunur; diğer sitelerin adları kaydedilmez." />
+                    <!-- RUST:begin save logs -->
+                    <Button Grid.Column="1" Style="{StaticResource LinkButton}" Click="LogsFolder_Click" ToolTip="Kayıt dosyalarının bulunduğu klasörü açar" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE838;" Margin="0,2,7,0" />
+                            <TextBlock Text="Klasörü aç" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="LogsSave" Grid.Column="2" Style="{StaticResource DialogButton}" Height="30" Padding="14,0" Margin="10,0,0,0" FontSize="12.5"
+                            FocusVisualStyle="{x:Null}" Click="LogsSave_Click" ToolTip="Bütün kayıtları tek dosya olarak masaüstüne kaydeder">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE896;" Margin="0,1,8,0" />
+                            <TextBlock Text="Masaüstüne kaydet" />
+                        </StackPanel>
+                    </Button>
+                    <!-- RUST:end -->
+                </Grid>
+            </Grid>
+
+            <!-- help panel (slides over the main view): topics on the left, steps on the right -->
+            <Grid x:Name="HelpPanel" Grid.Row="1" Background="#0B1020" Visibility="Collapsed">
+                <Grid.RenderTransform><TranslateTransform x:Name="HelpShift" /></Grid.RenderTransform>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid Margin="12,0,22,8">
+                    <Button Style="{StaticResource LinkButton}" Click="HelpBack_Click" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE72B;" Margin="0,2,8,0" />
+                            <TextBlock Text="Geri" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock Text="Yardım" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Grid>
+                <Grid Grid.Row="1" Margin="22,0,22,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="230" />
+                        <ColumnDefinition Width="14" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <DockPanel Grid.Column="0">
+                        <!-- one-click refresh: same as pause + start, plus a DNS cache flush -->
+                        <Border DockPanel.Dock="Bottom" Style="{StaticResource CardBorder}" Margin="0,10,0,0" Padding="12,10">
+                            <StackPanel>
+                                <TextBlock Text="Bağlantıyı yenile" FontWeight="SemiBold" />
+                                <TextBlock Text="DNS önbelleğini temizler ve VEYRO'yu yeniden başlatır." Style="{StaticResource StatHint}" TextWrapping="Wrap" />
+                                <Button x:Name="RefreshButton" Style="{StaticResource DialogButton}" Margin="0,8,0,0" HorizontalAlignment="Left" Click="Refresh_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE72C;" Margin="0,1,8,0" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="RefreshText" Text="Yenile" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Border>
+                        <ScrollViewer Style="{StaticResource OverlayScroll}">
+                            <ItemsControl x:Name="TopicList" />
+                        </ScrollViewer>
+                    </DockPanel>
+                    <Border Grid.Column="2" Style="{StaticResource CardBorder}" Padding="18,14,8,14">
+                        <ScrollViewer x:Name="HelpScroll" Style="{StaticResource OverlayScroll}">
+                            <StackPanel Margin="0,0,12,0">
+                                <TextBlock x:Name="HelpTitle" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <TextBlock x:Name="HelpIntro" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,4" />
+                                <ItemsControl x:Name="HelpSteps" />
+                                <TextBlock x:Name="HelpNote" Foreground="#A0AAC8" FontSize="12" TextWrapping="Wrap" Margin="0,10,0,0" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

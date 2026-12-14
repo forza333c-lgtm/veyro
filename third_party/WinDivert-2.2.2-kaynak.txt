@@ -1,0 +1,13 @@
+WinDivert 2.2.2 - kaynak kodu / source code
+
+Dosya   : WinDivert-2.2.2-kaynak.zip
+Kaynak  : https://github.com/basil00/WinDivert/archive/refs/tags/v2.2.2.zip
+          (resmi depo, v2.2.2 etiketi / official repository, tag v2.2.2)
+Commit  : 1789526ecfb9ff5397c94f9f54c1a3dc2fb60440
+SHA256  : 65ec79c9e6afa99f648a3f4d1f6db794640b40d0b65bd438770ea503ee14ecb7
+Lisans  : GNU LGPL v3 veya GNU GPL v2 (arsivdeki LICENSE dosyasi)
+
+Bu arsiv, VEYRO ile dagitilan WinDivert.dll ve WinDivert64.sys dosyalarinin
+(WinDivert 2.2.2) kaynak kodudur ve degistirilmeden saklanmistir.
+This archive is the unmodified source code of the WinDivert 2.2.2 files
+(WinDivert.dll, WinDivert64.sys) distributed with VEYRO.

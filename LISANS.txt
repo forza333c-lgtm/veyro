@@ -1,0 +1,118 @@
+VEYRO LİSANSI (TASLAK)
+=====================
+
+Telif hakkı © 2026 Shadow. Tüm hakları saklıdır.
+
+Bu lisans, VEYRO yazılımını kullanırken ve paylaşırken hangi hakların size verildiğini
+anlatır. VEYRO'yu kurarak, kullanarak veya paylaşarak bu koşulları kabul etmiş olursunuz.
+Koşulları kabul etmiyorsanız VEYRO'yu kullanmayın.
+
+
+1. Tanımlar
+
+   "Yazılım": VEYRO'nun kurulum dosyası, programı, kaynak kodu, görselleri ve belgeleri.
+   "Hak sahibi": Shadow.
+   "Resmî sürüm": Hak sahibinin https://github.com/forza333c-lgtm/veyro/releases
+   adresinde yayımladığı kurulum dosyaları.
+   "Üçüncü taraf bileşenleri": Yazılımla birlikte dağıtılan ve başkalarına ait olan
+   bileşenler (ör. WinDivert, Rust kütüphaneleri). Listesi ve lisansları: kurulum
+   klasöründeki "lisanslar" klasörü (UCUNCU-TARAF-LISANSLARI.txt).
+
+
+2. Kullanım izni
+
+   Hak sahibi size, Yazılımın resmî sürümlerini kişisel ve ticari olmayan amaçlarla
+   ücretsiz olarak kurma ve kullanma hakkı verir. Bu hak münhasır değildir ve
+   başkasına devredilemez.
+
+
+3. Paylaşım
+
+   Resmî sürümün kurulum dosyasını yalnızca şu koşullarla başkalarıyla paylaşabilirsiniz:
+   a) dosya değiştirilmemiş olmalıdır;
+   b) paylaşım ücretsiz olmalıdır;
+   c) bu lisans ve telif bildirimleri kaldırılmamalıdır.
+   Mümkünse dosyanın kendisi yerine resmî indirme sayfasının bağlantısını paylaşın.
+
+
+4. Kısıtlamalar
+
+   Hak sahibinin yazılı izni olmadan:
+   a) Yazılımı veya bir parçasını satamaz, kiralayamaz, ücret karşılığı dağıtamaz ya da
+      ücretli bir hizmetin veya reklam içeren bir paketin parçası olarak sunamazsınız;
+   b) Yazılımın değiştirilmiş sürümlerini veya kaynak kodundan derlenmiş sürümlerini
+      dağıtamazsınız;
+   c) "VEYRO" adını ve logosunu resmî olmayan sürümler için kullanamazsınız;
+   d) telif, lisans ve üçüncü taraf bildirimlerini kaldıramaz veya değiştiremezsiniz.
+
+
+5. Kaynak kodu
+
+   Kaynak kodu herkesin görebileceği şekilde yayımlanmıştır. Kaynak kodunu incelemek,
+   öğrenmek ve kendi bilgisayarınızda derleyip denemek için kullanabilirsiniz. Bu,
+   4. maddedeki kısıtlamaları kaldırmaz: değiştirdiğiniz veya kendiniz derlediğiniz
+   sürümleri dağıtamazsınız.
+   GitHub Kullanım Koşulları gereğince GitHub kullanıcılarının depoyu GitHub üzerinde
+   görüntüleme ve çatallama (fork) hakları saklıdır; bu haklar, değiştirilmiş
+   sürümleri GitHub dışında dağıtma izni vermez.
+
+
+6. Katkılar
+
+   Depoya hata düzeltmesi, kod veya belge gibi bir katkı gönderirseniz, katkınızın
+   Yazılımın bir parçası olarak bu lisansla kullanılmasına ve dağıtılmasına izin
+   vermiş olursunuz.
+
+
+7. Üçüncü taraf bileşenleri
+
+   Üçüncü taraf bileşenleri kendi lisanslarına tabidir. Bu lisans, o lisansların size
+   tanıdığı hakları kısıtlamaz. Özellikle WinDivert, GNU LGPL v3 lisanslıdır: kurulum
+   klasöründeki WinDivert.dll dosyasını değiştirebilir veya değiştirilmiş bir sürümüyle
+   değiştirebilirsiniz; bu tür değişikliklerde hata ayıklamak için tersine mühendislik
+   yapabilirsiniz. Bu maddeyle çelişen başka bir madde, bu konuda uygulanmaz.
+   Ayrıntılar: UCUNCU-TARAF-LISANSLARI.txt ve lisanslar klasörü.
+
+
+8. Garanti yoktur
+
+   Yazılım "olduğu gibi" sunulur. Çalışacağına, kesintisiz veya hatasız olacağına ya da
+   belirli bir amaca uygun olacağına dair açık veya örtülü hiçbir garanti verilmez.
+   Yürürlükteki hukukun izin verdiği ölçüde Hak sahibi, Yazılımın kullanımından veya
+   kullanılamamasından doğan zararlar için sorumluluk kabul etmez.
+
+
+9. Kullanıcının sorumluluğu
+
+   İnternet erişimine ilişkin kurallar ülkeden ülkeye değişir. Yazılımı kullanmanın
+   bulunduğunuz yerdeki mevzuata uygun olup olmadığını değerlendirmek sizin
+   sorumluluğunuzdadır.
+
+
+10. Sona erme
+
+   Bu koşullardan birine uymazsanız bu lisansın size verdiği haklar sona erer. Bu
+   durumda Yazılımı paylaşmayı bırakmanız gerekir.
+
+
+11. Değişiklikler
+
+   Hak sahibi bu lisansı ileride değiştirebilir. Yeni lisans, yalnızca yayımlandıktan
+   sonra çıkan sürümler için geçerli olur.
+
+
+12. Bağımsızlık
+
+   VEYRO bağımsız bir projedir. Discord Inc. ile bağlantısı yoktur; Discord tarafından
+   onaylanmamış veya desteklenmemiştir.
+
+
+13. Yasal haklarınız
+
+   Bu lisanstaki hiçbir hüküm, yürürlükteki mevzuatın size tanıdığı ve sözleşmeyle
+   kaldırılamayan veya sınırlandırılamayan hakları kaldırmaz ya da sınırlandırmaz.
+   Bu lisansın bir hükmü yürürlükteki mevzuata göre geçersiz veya uygulanamaz
+   sayılırsa, yalnızca o hüküm o ölçüde uygulanmaz; diğer hükümler geçerliliğini korur.
+
+
+İletişim: https://github.com/forza333c-lgtm/veyro/issues

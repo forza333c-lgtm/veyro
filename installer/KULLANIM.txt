@@ -1,0 +1,45 @@
+﻿VEYRO - Kullanım
+=================
+
+1. Masaüstündeki veya Başlat menüsündeki VEYRO simgesine tıklayın. Kurulumda "her seferinde
+   yönetici izni sorma" seçeneği açık bırakıldıysa izin bir daha sorulmaz.
+2. "Bağlantı hazır" yazısını görün.
+3. Discord'u her zamanki gibi açın.
+
+Pencere
+- Ortadaki halka: mor-mavi = bağlantı hazır, sarı = uyarı, kırmızı = sorun, gri = duraklatıldı.
+- Bağlantılar: Discord sunucusunun yanıtladığı bağlantı sayısı (ör. 12/12).
+  Henüz Discord bağlantısı yoksa "—" görünür; bu "hata yok" değil "test edilmedi" demektir.
+- Sistem sağlığı: İYİ / UYARI / KRİTİK. VEYRO kendini 5 saniyede bir denetler ve geçici
+  sorunlardan sınırlı sayıda denemeyle kendisi kurtulur.
+- "Duraklat / Başlat": VEYRO'nun Discord bağlantısına yardımını durdurur veya sürdürür; VEYRO açık kalır.
+- "Kayıtlar": bu oturumun olaylarını pencerenin içinde gösterir. "Masaüstüne kaydet" bütün kayıtları
+  tek dosya (VEYRO-kayitlar-....zip) olarak masaüstüne koyar; "Klasörü aç" kayıt klasörünü açar.
+
+Arka planda çalışma
+- Pencereyi (X) kapatınca VEYRO görünmeden çalışmaya devam eder.
+- Pencereyi geri getirmek için kısayola tekrar tıklayın.
+- "Windows açılınca başlat": bilgisayar açılınca VEYRO kendiliğinden, pencere açmadan başlar; bağlantı hazır
+  olunca "VEYRO çalışıyor" bildirimi gelir. Bildirime tıklayınca pencere açılır.
+- "Bildirim alanında simge göster": isterseniz saatin yanında küçük bir simge çıkar.
+- "Bağlantı yöntemi": "Otomatik"te bırakın; VEYRO internetinizde çalışan yöntemi kendisi bulur.
+- Güncelleme: yeni sürüm çıkınca VEYRO onu indirip doğrular; pencerenin altında "Güncelleme hazır"
+  görünür ve bir bildirim gelir. Basıp onaylarsanız kurulur; birkaç saniye Discord bağlantısı kesilebilir.
+- Tamamen kapatmak için: pencerenin altındaki "Tamamen kapat".
+
+Sorun giderme
+- "İnternet yok" yazıyorsa: sorun modem veya Wi-Fi'dedir, VEYRO'da değil. 1 dakikadan uzun sürerse
+  Windows bildirimi gelir; internet geri gelince yine bildirim gelir ve Discord kendiliğinden bağlanır.
+- Discord VEYRO'dan önce açıldıysa: Discord'u tepsiden kapatıp yeniden açın.
+- Bağlanmıyorsa: Discord bağlantısını değiştiren başka bir program (GoodbyeDPI, eski
+  Universal Packet Tool, VPN) açık mı kontrol edin.
+- Sorun bildirmek için: "Kayıtlar" > "Masaüstüne kaydet", sonra masaüstündeki VEYRO-kayitlar
+  dosyasını gönderin. Paket, kullanıcı adınızı, bilgisayar adınızı ve IP adresinizi içermeyecek
+  şekilde hazırlanır; göndermeden önce açıp bakabilirsiniz. Kayıtlar programın kurulu olduğu
+  klasörde değil, %LOCALAPPDATA%\VEYRO-RS klasöründedir (Windows bu klasörü gizler).
+
+Kaldırma
+- Ayarlar > Uygulamalar > VEYRO > Kaldır. VEYRO'nun görevleri silinir, DNS önbelleği temizlenir,
+  WinDivert sürücü kaydı kaldırılır (başka bir program WinDivert'i kullanıyorsa ona dokunulmaz) ve
+  kaldıran kullanıcının %LOCALAPPDATA%\VEYRO-RS klasörü (kayıtlar ve ayarlar dahil) silinir.
+  Kullanımdaki sürücü dosyası bilgisayar yeniden başlatılınca silinir.

@@ -1,0 +1,14 @@
+WinDivert 1.4.3 - kaynak kodu / source code
+
+Dosya   : WinDivert-1.4.3-kaynak.zip
+Kaynak  : https://github.com/basil00/WinDivert/archive/refs/tags/v1.4.3.zip
+          (resmi depo, v1.4.3 etiketi / official repository, tag v1.4.3)
+Commit  : 822dca9c3f80adb07e01e68fca1597006b70d838
+SHA256  : e78682aecb9a5ad8bf1f2c219d0b3928bc7ef555ee964b1e26dea1c40b69b8ea
+Lisans  : GNU LGPL v3 veya GNU GPL v2 (arsivdeki LICENSE dosyasi)
+
+Bu arsiv, VEYRO 1.x (1.2.0 - 1.2.5) ile dagitilan WinDivert.dll, WinDivert32.sys ve
+WinDivert64.sys dosyalarinin (WinDivert 1.4.3) kaynak kodudur ve degistirilmeden
+saklanmistir. VEYRO 2.x bu surumu kullanmaz.
+This archive is the unmodified source code of the WinDivert 1.4.3 files distributed with
+VEYRO 1.x (1.2.0 - 1.2.5). VEYRO 2.x does not use this version.

@@ -1,0 +1,18 @@
+artifacts/
+target/
+bin/
+obj/
+*.log
+
+# Trial copy: its own notes and local build config contain this computer's folder paths (personal); kept on disk, not in git.
+deneme-kaynak/.cargo/config.toml
+deneme-kaynak/AGENTS.md
+deneme-kaynak/CLAUDE.md
+deneme-kaynak/devkit/AKTARIM.md
+deneme-kaynak/devkit/hooktest.mjs
+
+# Local privacy words (names of this computer's folders), never committed.
+build/privacy-words.local.txt
+
+# WinDivert source code (LGPLv3 obligation): must be kept in git despite the root *.zip rule.
+!third_party/*.zip

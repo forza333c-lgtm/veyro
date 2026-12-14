@@ -1,0 +1,81 @@
+﻿VEYRO
+======
+
+Ne yapar?
+Discord'u her zamanki gibi, tek tıkla sorunsuz açmanızı sağlar.
+Discord'u her zamanki gibi resmi uygulamasından açar ve kendi hesabınızla girersiniz.
+
+Ne YAPMAZ?
+- Discord hesabınıza giriş yapmaz, şifre veya token istemez.
+- Mesajlarınızı ve hesap verilerinizi okumaz. Discord trafiği şifrelidir; VEYRO
+  yalnızca bağlantının hangi Discord sunucusuna gittiğini (alan adını) görür.
+- VEYRO'nun geliştiricisine veya herhangi bir istatistik/analiz hizmetine veri
+  göndermez.
+
+Ağ trafiği
+- Yönetici izni gerekir: ağ paketlerini işlemek için WinDivert sürücüsünü kullanır
+  (WinDivert 2.2.2, 64 bit, LGPLv3). Paketler yalnızca VEYRO çalışırken işlenir.
+- Bilgisayardaki programların şifreli bağlantılarının (HTTPS) ilk paketi ve DNS
+  sorguları VEYRO'dan geçer. VEYRO bunlardan yalnızca Discord'a ait olanları
+  değiştirir; diğerlerini değiştirmeden iletir ve kaydetmez. Ayrıca Discord'un
+  sesli bağlantı kurulum paketleri ve Discord sunucularına giden QUIC paketleri
+  işlenir. Bunların dışındaki trafik (ör. oyun trafiği) VEYRO'dan geçmez.
+- Discord adlarının DNS sorguları, doğru adreslere ulaşmak için şifreli DNS
+  (DNS-over-HTTPS: Cloudflare 1.1.1.1 ve 1.0.0.1, Google 8.8.8.8) ile çözülür. Bu
+  sunuculara yalnızca Discord alan adları sorulur; her DNS sorgusunda olduğu gibi
+  sorguyu yapan IP adresini görürler.
+- Çalışan bağlantı yöntemini bulmak için zaman zaman discord.com'a deneme
+  bağlantıları açar.
+- Güncellemeler: açılıştan 30 saniye sonra ve 12 saatte bir GitHub'daki resmî
+  sürüm sayfasından küçük bir sürüm bilgisi dosyası indirir. Yeni sürüm varsa
+  kurulum dosyasını indirir ve geliştiricinin imzasıyla doğrular. Kurulum
+  yalnızca siz "Güncelleme hazır"a basıp onaylarsanız yapılır. GitHub bu
+  sırada, her sitede olduğu gibi, IP adresinizi görür; başka bilgi gönderilmez.
+
+Kayıtlar ve veriler
+- VEYRO'nun durumu, saatler ve Discord sunucu adlarını içeren kayıtlar (health.log),
+  ayarlar ve Discord adres önbelleği %LOCALAPPDATA%\VEYRO-RS klasöründe tutulur.
+  Discord dışındaki sitelerin adları kaydedilmez. Ayrıntılı zaman çizelgesi
+  (veyro.log) yalnızca --log seçeneğiyle açılır.
+- Kayıtlar > "Masaüstüne kaydet" ile oluşan paket; Windows sürümünü, VEYRO'nun
+  durumunu, kayıtları ve ayarları içerir. Kullanıcı adınızı, bilgisayar adınızı ve
+  IP adresinizi içermeyecek şekilde hazırlanır; göndermeden önce açıp
+  içeriğine bakabilirsiniz. Paket yalnızca siz gönderirseniz paylaşılır.
+
+Sistemde yaptığı değişiklikler
+- Hosts dosyasına, güvenlik duvarına, DNS ayarlarına veya ağ bağdaştırıcısı
+  ayarlarına yazmaz. (Hosts dosyasını yalnızca eski UPT'den kalan Discord
+  kayıtlarını fark etmek için okur.)
+- Çalışırken WinDivert sürücüsü Windows'a bir sürücü hizmeti olarak yüklenir.
+- Kurulumdaki "her seferinde yönetici izni sorma" seçeneği (varsayılan açık): izin kurulumda bir kez verilir;
+  Görev Zamanlayıcı'ya "VEYRO-RS-Baslat" ile başlayan adla, tetikleyicisi olmayan bir görev eklenir. Bu görev yalnızca
+  Program Files'taki VEYRO.exe'yi sabit ayarlarla açabilir. Windows'un güvenlik (UAC) ayarı değişmez; diğer
+  programlar yine izin ister. VEYRO kaldırılınca görev silinir.
+- "Windows açılınca başlat" seçeneğini açarsanız Görev Zamanlayıcı'ya "VEYRO-RS" ile başlayan bir
+  görev eklenir (yönetici izni sorulmadan, görünmeden başlamak için). Seçeneği kapatınca
+  veya VEYRO'yu kaldırınca bu görev silinir.
+- Kaldırma (Ayarlar > Uygulamalar > VEYRO): VEYRO'nun görevleri silinir, DNS önbelleği
+  temizlenir, WinDivert sürücü kaydı kaldırılır (başka bir program WinDivert'i
+  kullanıyorsa ona dokunulmaz) ve kaldıran kullanıcının %LOCALAPPDATA%\VEYRO-RS
+  klasörü (kayıtlar ve ayarlar dahil) silinir. Kullanımdaki sürücü dosyası
+  bilgisayar yeniden başlatılınca silinir.
+
+Diğer
+- Pencereyi kapatmak VEYRO'yu kapatmaz; arka planda çalışmaya devam eder.
+  Tamamen kapatmak için pencerenin altındaki "Tamamen kapat"ı kullanın.
+- Antivirüs veya SmartScreen, sürücü kullanan bu tür araçlar için uyarı gösterebilir.
+- İnternet erişimine ilişkin kurallar ülkeden ülkeye değişir; VEYRO'yu kullanmanın
+  bulunduğunuz yerdeki mevzuata uygun olup olmadığını değerlendirmek kullanıcının
+  sorumluluğundadır. VEYRO'nun Discord Inc. ile bir bağlantısı yoktur.
+
+Resmî sürümler ve lisans
+- VEYRO yalnızca https://github.com/forza333c-lgtm/veyro/releases adresinden dağıtılır. Başka yerlerden
+  indirilen, değiştirilmiş veya resmî olmayan sürümler zararlı kod içerebilir; kullanmayın. Her sürümün
+  yanındaki SHA256.txt ile dosyanın değiştirilmediğini doğrulayabilirsiniz.
+- VEYRO ücretsizdir; kullanım koşulları LISANS.txt dosyasındadır. Üçüncü taraf bileşenlerinin (WinDivert,
+  Rust kütüphaneleri) lisansları kurulum klasöründeki "lisanslar" klasöründedir.
+
+Eski sürümden geçiş
+- Bilgisayarda eski VEYRO (1.2.5 ve öncesi) varsa kurulum onu kaldırır ve yerine geçer. Eski sürümün kayıtları
+  (health.log) silinmez; %LOCALAPPDATA%\VEYRO-RS\eski-kayitlar klasörüne kopyalanır.
+- 64 bit (Intel/AMD) Windows 10 veya 11 gerekir.
