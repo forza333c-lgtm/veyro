@@ -144,6 +144,8 @@ pub fn task_xml(description: &str, exe: &str, arguments: &str, logon_trigger: bo
         String::new()
     };
     let args = if arguments.is_empty() { String::new() } else { format!("<Arguments>{}</Arguments>", xml_escape(arguments)) };
+    // Oturum acilisinda Windows VEYRO'yu baslatamazsa bir dakika sonra BIR KEZ daha dener; sonra durur (dongu yok).
+    let retry = if logon_trigger { "\n    <RestartOnFailure><Interval>PT1M</Interval><Count>1</Count></RestartOnFailure>" } else { "" };
     format!(
         r#"<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
@@ -163,7 +165,7 @@ pub fn task_xml(description: &str, exe: &str, arguments: &str, logon_trigger: bo
     <Hidden>false</Hidden>
     <RunOnlyIfIdle>false</RunOnlyIfIdle>
     <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
-    <Priority>4</Priority>
+    <Priority>4</Priority>{retry}
   </Settings>
   <Actions Context="Author"><Exec><Command>"{exe}"</Command>{args}<WorkingDirectory>{dir}</WorkingDirectory></Exec></Actions>
 </Task>"#,
@@ -171,6 +173,7 @@ pub fn task_xml(description: &str, exe: &str, arguments: &str, logon_trigger: bo
         user = xml_escape(user),
         exe = xml_escape(exe),
         dir = xml_escape(&dir),
+        retry = retry,
     )
 }
 
@@ -225,7 +228,8 @@ pub fn refresh() {
     let _one = TASK_LOCK.locked();
     let Some(sid) = user::process_sid() else { return };
     let Some((name, xml)) = mine(&sid).filter(|(_, xml)| switched_on(xml)) else { return };
-    if name != LEGACY && runs(&xml, &exe) {
+    // 2.5.2'den once olusturulan gorevde ikinci deneme yok: o da yenilenir.
+    if name != LEGACY && runs(&xml, &exe) && xml.contains("<RestartOnFailure>") {
         return;
     }
     if let Err(e) = create(&sid, &exe) {

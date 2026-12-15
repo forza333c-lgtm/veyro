@@ -4,7 +4,7 @@
 ; The AppId is the one of the Rust trial: installing this version replaces the trial and 2.1.0 too.
 #define AppName "VEYRO"
 #ifndef AppVersion
-  #define AppVersion "2.5.1"
+  #define AppVersion "2.5.2"
 #endif
 #define Dist "..\artifacts\dist"
 
@@ -50,7 +50,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 Name: "noprompt"; Description: "VEYRO'yu açarken her seferinde yönetici izni sorma (izin yalnızca şimdi bir kez verilir; diğer programlar etkilenmez)"; GroupDescription: "Seçenekler:"
-Name: "autostart"; Description: "Windows açılınca VEYRO'yu arka planda başlat (görünmez)"; GroupDescription: "Seçenekler:"; Flags: unchecked
+Name: "autostart"; Description: "Windows açılınca VEYRO'yu arka planda başlat (görünmez)"; GroupDescription: "Seçenekler:"
 
 [InstallDelete]
 ; Shortcuts of the trial and of 2.1.0 (same AppId, other names).

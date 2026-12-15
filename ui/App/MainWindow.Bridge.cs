@@ -61,6 +61,7 @@ public partial class MainWindow
     {
         if (DetailsPanel.IsVisible) ShowEvents(true);   // MainWindow.Pages.cs
         if (!_bridgeReady) return;
+        WatchStartAndConflict();                         // MainWindow.Check.cs
         var st = App.Current.ProtectionWanted ? App.Current.Service?.GetStatus() : null;
 
         // ---- words, as in the design

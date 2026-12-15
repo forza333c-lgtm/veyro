@@ -40,7 +40,12 @@ public partial class MainWindow
         string status = StatusTitle.Text + " — " + StatusText.Text;
         try
         {
-            string zip = await Task.Run(() => SaveLogs(events, status));
+            string zip = await Task.Run(() =>
+            {
+                string? check = null;
+                try { check = Engine.Diagnose.Report(Engine.Diagnose.Run()); } catch { }
+                return SaveLogs(events, status, check: check);
+            });
             LogsHint.Text = "Masaüstüne kaydedildi: " + System.IO.Path.GetFileName(zip) + ". Sorun olduğunda bu dosyayı gönderin.";
             try { Process.Start(new ProcessStartInfo("explorer.exe", "/select,\"" + zip + "\"") { UseShellExecute = true }); } catch { }
         }
@@ -48,7 +53,7 @@ public partial class MainWindow
         finally { LogsSave.IsEnabled = true; }
     }
 
-    internal static string SaveLogs(LogEntry[] events, string status, string? desktop = null, string? dataDir = null)
+    internal static string SaveLogs(LogEntry[] events, string status, string? desktop = null, string? dataDir = null, string? check = null)
     {
         desktop ??= Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
         dataDir ??= EngineDataDir();
@@ -99,6 +104,7 @@ public partial class MainWindow
         {
             Text(z, "OKU-bilgi.txt", info.ToString());
             Text(z, "olaylar.txt", log.ToString());
+            if (check != null) Text(z, "sorun-kontrolu.txt", check);
             foreach (var f in files)
             {
                 try

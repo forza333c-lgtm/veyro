@@ -12,7 +12,7 @@ use std::sync::Mutex;
 use veyro_core::health::{AlertEvent, AlertGate, FaultKind};
 
 /// Arayuz ile motor ayni surumden mi? Degisen her sinir islevinde artirilir (bkz. ui/Engine/RustEngine.cs).
-const ABI: i32 = 1;
+const ABI: i32 = 2;
 const US: char = '\u{1f}';
 const RS: char = '\u{1e}';
 
@@ -57,6 +57,23 @@ pub unsafe extern "system" fn veyro_free(p: *mut u16) {
 pub unsafe extern "system" fn veyro_main(args: *const u16) -> i32 {
     let text = take(args);
     guard(1, || startup::run(&text.split(US).filter(|a| !a.is_empty()).map(String::from).collect::<Vec<_>>()))
+}
+
+/// VEYRO neyi bekliyor: 0 hicbir sey, 1 orijinal VEYRO, 2 GoodbyeDPI.
+#[no_mangle]
+pub extern "system" fn veyro_conflict() -> i32 {
+    guard(0, || crate::app::CONFLICT.load(std::sync::atomic::Ordering::SeqCst) as i32)
+}
+
+/// GoodbyeDPI acikken: 0 sorulmadi (bekler), 1 bekle, 2 birlikte calistir.
+#[no_mangle]
+pub extern "system" fn veyro_goodbye() -> i32 {
+    guard(0, || sys::settings::goodbye() as i32)
+}
+
+#[no_mangle]
+pub extern "system" fn veyro_set_goodbye(v: i32) {
+    guard((), || sys::settings::set_goodbye(v.clamp(0, 2) as u8))
 }
 
 /// Motorlari acar ve hazir olmalarini bekler (en cok ~5 sn).

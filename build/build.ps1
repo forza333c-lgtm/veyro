@@ -2,10 +2,10 @@
 Builds VEYRO with the Rust engine into app-rust\artifacts\dist. The original app\ folder is only read.
 Gates (any failure stops the build):
   1. Release build (engine + window, x64)   2. WinDivert 2.2.2 hashes   3. privacy scan   4. VEYRO.exe --selftest (no admin needed)
-Usage: powershell -ExecutionPolicy Bypass -File app-rust\build\build.ps1 [-Version 2.5.1] [-SkipOnlineSelfTest]
+Usage: powershell -ExecutionPolicy Bypass -File app-rust\build\build.ps1 [-Version 2.5.2] [-SkipOnlineSelfTest]
 (ASCII-only script for PowerShell 5.1)
 #>
-param([string]$Version = '2.5.1', [switch]$SkipOnlineSelfTest)
+param([string]$Version = '2.5.2', [switch]$SkipOnlineSelfTest)
 $ErrorActionPreference = 'Stop'
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'; $env:DOTNET_NOLOGO = '1'
 $root = Split-Path -Parent $PSScriptRoot
@@ -40,6 +40,10 @@ foreach ($line in Get-Content (Join-Path $root 'native\SHA256SUMS')) {
     if ((Get-FileHash $f -Algorithm SHA256).Hash -ne $Matches[1].ToUpper()) { Die "hash mismatch $($Matches[2])" }
     Write-Host "  ok  $($Matches[2])"
 }
+# The list "Sorun kontrolü" compares the installed files with (missing or changed file = antivirus or a broken copy).
+$sums = Get-ChildItem $out -File | Where-Object Name -ne 'dosyalar.txt' | Sort-Object Name | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" }
+[IO.File]::WriteAllLines((Join-Path $out 'dosyalar.txt'), $sums)
+Write-Host "  file list for the self check: $($sums.Count) files"
 
 Step 'Third-party notices'
 & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'Write-ThirdPartyNotices.ps1') -Check

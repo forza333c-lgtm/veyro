@@ -35,6 +35,7 @@
 | 🌙 **Görünmeden çalışır** | "Windows açılınca başlat" ile bilgisayar açılınca kendiliğinden başlar; pencereyi kapatınca arka planda devam eder. |
 | 📶 **Sorunu söyler** | İnternet koparsa ya da Discord'a bağlanılamazsa pencerede ve Windows bildiriminde açıkça yazar. |
 | 📊 **Son 30 dakika** | Ayrıntılar sayfasında kurulan bağlantılar dakika dakika görünür. |
+| 🩺 **Kendini denetler** | Kayıtlar → "Sorun kontrolü": otomatik başlatma, dosyalar, antivirüs ve benzer programlar tek ekranda. Sonuç yalnızca sizin ekranınızda görünür. |
 | 🔄 **Güncel kalır** | Yeni sürümü kendisi indirir ve imzasını doğrular; siz onaylayınca kurulur. |
 
 ## Kurulum
@@ -60,6 +61,7 @@
 - Ağ sürücüsü olarak [WinDivert](https://reqrypt.org/windivert.html) kullanılır; paketler yalnızca VEYRO çalışırken işlenir. Sürücü kullandığı için bazı antivirüsler uyarı gösterebilir.
 
 **Kayıtlar**
+- "Sorun kontrolü" yalnızca bu bilgisayarda okur ve ekranda gösterir: otomatik başlatma görevinin son çalışması, VEYRO dosyalarının sağlamlığı, Windows Defender'ın VEYRO'ya ait bir dosyayı yakalayıp yakalamadığı (yalnızca dosya adı) ve benzer programlar. Hiçbir yere gönderilmez.
 - VEYRO'nun durumu, saatler ve Discord sunucu adlarını içeren kayıtlar, ayarlar ve Discord adres önbelleği `%LOCALAPPDATA%\VEYRO-RS` klasöründe tutulur. Discord dışındaki sitelerin adları kaydedilmez.
 
 **Sistem**

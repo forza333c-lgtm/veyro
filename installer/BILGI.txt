@@ -41,6 +41,12 @@ Kayıtlar ve veriler
   durumunu, kayıtları ve ayarları içerir. Kullanıcı adınızı, bilgisayar adınızı ve
   IP adresinizi içermeyecek şekilde hazırlanır; göndermeden önce açıp
   içeriğine bakabilirsiniz. Paket yalnızca siz gönderirseniz paylaşılır.
+- Kayıtlar > "Sorun kontrolü": VEYRO bu bilgisayarda kendine bakar ve sonucu yalnızca
+  ekranda gösterir (paket oluşturulursa ona da eklenir). Bakılanlar: otomatik başlatma
+  görevinin son çalışması, VEYRO dosyalarının sağlamlığı, Windows Defender'ın VEYRO'ya ait
+  bir dosyayı yakalayıp yakalamadığı (yalnızca dosya adı gösterilir), kurulu antivirüsün adı
+  ve GoodbyeDPI gibi benzer programların açık olup olmadığı. Hiçbir yere gönderilmez,
+  hiçbir ayar değiştirilmez.
 
 Sistemde yaptığı değişiklikler
 - Hosts dosyasına, güvenlik duvarına, DNS ayarlarına veya ağ bağdaştırıcısı
@@ -51,9 +57,10 @@ Sistemde yaptığı değişiklikler
   Görev Zamanlayıcı'ya "VEYRO-RS-Baslat" ile başlayan adla, tetikleyicisi olmayan bir görev eklenir. Bu görev yalnızca
   Program Files'taki VEYRO.exe'yi sabit ayarlarla açabilir. Windows'un güvenlik (UAC) ayarı değişmez; diğer
   programlar yine izin ister. VEYRO kaldırılınca görev silinir.
-- "Windows açılınca başlat" seçeneğini açarsanız Görev Zamanlayıcı'ya "VEYRO-RS" ile başlayan bir
-  görev eklenir (yönetici izni sorulmadan, görünmeden başlamak için). Seçeneği kapatınca
-  veya VEYRO'yu kaldırınca bu görev silinir.
+- "Windows açılınca başlat" (kurulumda varsayılan açık, isterseniz kaldırabilirsiniz):
+  Görev Zamanlayıcı'ya "VEYRO-RS" ile başlayan bir görev eklenir (yönetici izni sorulmadan,
+  görünmeden başlamak için). Windows VEYRO'yu başlatamazsa bir dakika sonra yalnızca bir kez
+  daha dener; uyarı penceresi açılmaz. Seçeneği kapatınca veya VEYRO'yu kaldırınca görev silinir.
 - Kaldırma (Ayarlar > Uygulamalar > VEYRO): VEYRO'nun görevleri silinir, DNS önbelleği
   temizlenir, WinDivert sürücü kaydı kaldırılır (başka bir program WinDivert'i
   kullanıyorsa ona dokunulmaz) ve kaldıran kullanıcının %LOCALAPPDATA%\VEYRO-RS

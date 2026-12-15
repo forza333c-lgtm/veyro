@@ -20,6 +20,12 @@ internal static class StartupNotice
         {
             try
             {
+                if (RustEngine.Conflict == 2)
+                {
+                    timer.Stop();
+                    Notices.Show(app, "VEYRO bekliyor", "GoodbyeDPI açık olduğu için VEYRO bekliyor. GoodbyeDPI kapanınca kendiliğinden başlar.");
+                    return;
+                }
                 bool ready = app.Service?.IsActive == true;
                 bool late = DateTime.Now - started > GiveUp;
                 if (!ready && !late) return;

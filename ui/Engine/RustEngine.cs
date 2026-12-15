@@ -7,7 +7,7 @@ namespace Veyro.Engine;
 internal static class RustEngine
 {
     /// <summary>Raised together with ABI in ffi.rs whenever a function changes.</summary>
-    private const int Abi = 1;
+    private const int Abi = 2;
     public const int OpenUi = -1;
     internal const char Us = '\u001f', Rs = '\u001e';
     private const string Dll = "veyro_engine.dll";
@@ -34,6 +34,9 @@ internal static class RustEngine
     [DllImport(Dll), DefaultDllImportSearchPaths(Where)] private static extern int veyro_original_autostart();
     [DllImport(Dll), DefaultDllImportSearchPaths(Where)] private static extern IntPtr veyro_notice();
     [DllImport(Dll), DefaultDllImportSearchPaths(Where)] private static extern int veyro_alert(int critical, ulong nowMs);
+    [DllImport(Dll), DefaultDllImportSearchPaths(Where)] private static extern int veyro_conflict();
+    [DllImport(Dll), DefaultDllImportSearchPaths(Where)] private static extern int veyro_goodbye();
+    [DllImport(Dll), DefaultDllImportSearchPaths(Where)] private static extern void veyro_set_goodbye(int v);
 
     public static void CheckVersion()
     {
@@ -59,6 +62,10 @@ internal static class RustEngine
     /// <summary>A Windows notification the engine wants shown (title, text), once; otherwise null.</summary>
     public static string[]? Notice() => Take(veyro_notice())?.Split(new[] { Us }, 2);
     public static bool OriginalAutoStart => veyro_original_autostart() != 0;
+    /// <summary>What VEYRO is waiting for: 0 nothing, 1 the original VEYRO, 2 GoodbyeDPI.</summary>
+    public static int Conflict => veyro_conflict();
+    /// <summary>While GoodbyeDPI runs: 0 not asked yet (waits), 1 wait, 2 run together.</summary>
+    public static int GoodbyeChoice { get => veyro_goodbye(); set => veyro_set_goodbye(value); }
     /// <summary>Null when it worked, otherwise the reason for the user.</summary>
     public static string? SetAutoStart(bool on) => Take(veyro_set_autostart(on ? 1 : 0));
     public static int Alert(bool critical, long nowMs) => veyro_alert(critical ? 1 : 0, (ulong)Math.Max(0, nowMs));

@@ -15,12 +15,15 @@ Pencere
 - "Duraklat / Başlat": VEYRO'nun Discord bağlantısına yardımını durdurur veya sürdürür; VEYRO açık kalır.
 - "Kayıtlar": bu oturumun olaylarını pencerenin içinde gösterir. "Masaüstüne kaydet" bütün kayıtları
   tek dosya (VEYRO-kayitlar-....zip) olarak masaüstüne koyar; "Klasörü aç" kayıt klasörünü açar.
+- "Kayıtlar" > "Sorun kontrolü": VEYRO düzgün çalışıyor mu, kendisi denetler (otomatik başlatma,
+  dosyalar, antivirüs, benzer programlar, internet). Sonuç yalnızca ekranda görünür.
 
 Arka planda çalışma
 - Pencereyi (X) kapatınca VEYRO görünmeden çalışmaya devam eder.
 - Pencereyi geri getirmek için kısayola tekrar tıklayın.
 - "Windows açılınca başlat": bilgisayar açılınca VEYRO kendiliğinden, pencere açmadan başlar; bağlantı hazır
-  olunca "VEYRO çalışıyor" bildirimi gelir. Bildirime tıklayınca pencere açılır.
+  olunca "VEYRO çalışıyor" bildirimi gelir. Bildirime tıklayınca pencere açılır. Başlayamazsa
+  uyarı penceresi açılmaz; VEYRO'yu bir dahaki açışınızda nedenini bir kez söyler.
 - "Bildirim alanında simge göster": isterseniz saatin yanında küçük bir simge çıkar.
 - "Bağlantı yöntemi": "Otomatik"te bırakın; VEYRO internetinizde çalışan yöntemi kendisi bulur.
 - Güncelleme: yeni sürüm çıkınca VEYRO onu indirip doğrular; pencerenin altında "Güncelleme hazır"
@@ -31,8 +34,10 @@ Sorun giderme
 - "İnternet yok" yazıyorsa: sorun modem veya Wi-Fi'dedir, VEYRO'da değil. 1 dakikadan uzun sürerse
   Windows bildirimi gelir; internet geri gelince yine bildirim gelir ve Discord kendiliğinden bağlanır.
 - Discord VEYRO'dan önce açıldıysa: Discord'u tepsiden kapatıp yeniden açın.
+- GoodbyeDPI açıksa VEYRO bir kez sorar: GoodbyeDPI kapanınca başlasın (önerilir) ya da birlikte
+  çalışsın. Seçim hatırlanır; "Sorun kontrolü" sayfasından değiştirilebilir.
 - Bağlanmıyorsa: Discord bağlantısını değiştiren başka bir program (GoodbyeDPI, eski
-  Universal Packet Tool, VPN) açık mı kontrol edin.
+  Universal Packet Tool, VPN) açık mı kontrol edin; "Sorun kontrolü" bunu da gösterir.
 - Sorun bildirmek için: "Kayıtlar" > "Masaüstüne kaydet", sonra masaüstündeki VEYRO-kayitlar
   dosyasını gönderin. Paket, kullanıcı adınızı, bilgisayar adınızı ve IP adresinizi içermeyecek
   şekilde hazırlanır; göndermeden önce açıp bakabilirsiniz. Kayıtlar programın kurulu olduğu

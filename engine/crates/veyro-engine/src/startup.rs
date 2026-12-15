@@ -28,16 +28,36 @@ fn relaunch(args: &[String]) -> i32 {
 
 const ORIGINAL_OPEN: &str = "Eski VEYRO sürümü açık. İkisi aynı anda çalışamaz; önce onda \"Tamamen kapat\" deyin.";
 
-/// Baska bir DPI programi calisiyor mu? Ikisi ayni anda paket isleyemez.
-fn other_dpi_running() -> Option<&'static str> {
+/// Eski araclar (UPT, VANTIX) ayni surucuyu ayni anda kullanamaz: VEYRO acilmaz.
+fn legacy_running() -> Option<&'static str> {
     if sys::process_running(&["UniversalPacketTool.exe", "UPT.exe"]) {
         return Some("Eski Universal Packet Tool (UPT) açık. İkisi birlikte çalışamaz; önce onu kapatın.");
     }
-    if sys::process_running(&["VANTIX.exe", "goodbyedpi.exe"]) {
-        return Some("VANTIX veya GoodbyeDPI açık. Aynı anda iki DPI programı çalışamaz; önce onu kapatın.");
+    if sys::process_running(&["VANTIX.exe"]) {
+        return Some("VANTIX açık. İkisi birlikte çalışamaz; önce onu kapatın.");
     }
     None
 }
+
+/// Kaldirici icin: WinDivert surucusunu kullanan baska bir program acik mi?
+fn other_dpi_running() -> bool {
+    legacy_running().is_some() || sys::process_running(&["goodbyedpi.exe"])
+}
+
+/// Windows ile baslarken (`--background`) uyari kutusu ACILMAZ: neden saklanir, pencere bir dahaki acilista bir kez
+/// soyler. Elle acilista kutu gosterilir.
+fn fail_start(background: bool, msg: &str) -> i32 {
+    if !background {
+        return fail(msg);
+    }
+    let (time, date) = log::local_time();
+    let _ = std::fs::create_dir_all(log::data_dir());
+    let _ = std::fs::write(log::data_dir().join(START_PROBLEM), format!("{date} {time}\n{msg}"));
+    1
+}
+
+/// Son otomatik baslatma sorunu (pencere okuyup siler).
+pub const START_PROBLEM: &str = "acilis-sorunu.txt";
 
 /// Kaldirici (yonetici): sistemi VEYRO'dan onceki haline birakir.
 fn cleanup() -> i32 {
@@ -51,7 +71,7 @@ fn cleanup() -> i32 {
     let tasks_gone = autostart::remove_all();
     sys::flush_dns();
     // WinDivert surucusu ortaktir: baska bir program kullaniyorsa surucuye dokunma.
-    if stopped && !sys::original_veyro_running() && other_dpi_running().is_none() {
+    if stopped && !sys::original_veyro_running() && !other_dpi_running() {
         sys::remove_idle_driver();
     }
     !(stopped && tasks_gone) as i32
@@ -129,8 +149,8 @@ pub fn run(args: &[String]) -> i32 {
         instance::signal(instance::SHOW_EVENT);
         return 0;
     };
-    if let Some(m) = other_dpi_running() {
-        return fail(m);
+    if let Some(m) = legacy_running() {
+        return fail_start(background, m);
     }
     // Arka planda (oturum acilisi) uyari kutusu acilmaz: beklenir, orijinal kapaninca koruma baslar.
     let original = sys::original_veyro_running();
@@ -138,7 +158,7 @@ pub fn run(args: &[String]) -> i32 {
         return fail(ORIGINAL_OPEN);
     }
     if let Err(e) = windivert::api() {
-        return fail(e);
+        return fail_start(background, e);
     }
 
     if opt.log_file {
@@ -149,15 +169,22 @@ pub fn run(args: &[String]) -> i32 {
 
     // Olaylari arayuz dinler (ikinci tiklama, --exit); arayuz acmadan once var olmalilar.
     let (Some(show), Some(exit)) = (instance::create_event(instance::SHOW_EVENT), instance::create_event(instance::EXIT_EVENT)) else {
-        return fail("VEYRO başlatılamadı (olay nesneleri oluşturulamadı).");
+        return fail_start(background, "VEYRO başlatılamadı (olay nesneleri oluşturulamadı).");
     };
     std::mem::forget((mutex, show, exit)); // surec boyunca acik kalir
 
     // Koruma her seyden once: pencere baslatilmadan motorlar acilir (otomatik baslatmada kritik).
     let ctl = Controller::init(opt);
-    ctl.set_blocked(original);
+    let goodbye = !original && app::goodbye_blocks();
+    ctl.set_conflict(if original { 1 } else if goodbye { 2 } else { 0 });
     if original {
         log::warn("Eski VEYRO sürümü açık; bu sürüm o kapanana kadar bekliyor.");
+    }
+    if goodbye {
+        log::warn("GoodbyeDPI açık; ikisi aynı anda Discord bağlantısını bozabileceği için VEYRO o kapanana kadar bekliyor.");
+    }
+    if background {
+        let _ = std::fs::remove_file(log::data_dir().join(START_PROBLEM)); // bu acilista basladi: eski sorun gecti
     }
     ctl.start_service();
     app::spawn_conflict_watch(ctl);

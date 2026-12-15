@@ -402,6 +402,13 @@
                         </StackPanel>
                     </Button>
                     <TextBlock Text="Kayıtlar" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <Button Style="{StaticResource LinkButton}" Click="CheckOpen_Click" HorizontalAlignment="Right" Margin="0,0,10,0"
+                            ToolTip="VEYRO'nun bu bilgisayarda düzgün çalışıp çalışmadığını denetler">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE90F;" Margin="0,2,7,0" />
+                            <TextBlock Text="Sorun kontrolü" />
+                        </StackPanel>
+                    </Button>
                 </Grid>
                 <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="22,0,22,0" Padding="4,8,4,8">
                     <ScrollViewer x:Name="LogsScroll" ScrollChanged="Soft_ScrollChanged" Style="{StaticResource OverlayScroll}">
@@ -446,6 +453,48 @@
                         </StackPanel>
                     </Button>
                     <!-- RUST:end -->
+                </Grid>
+            </Grid>
+
+            <!-- self check (slides over the main view; opened from the logs page): MainWindow.Check.cs -->
+            <Grid x:Name="CheckPanel" Grid.Row="1" Background="#0B1020" Visibility="Collapsed">
+                <Grid.RenderTransform><TranslateTransform x:Name="CheckShift" /></Grid.RenderTransform>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid Margin="12,0,12,8">
+                    <Button Style="{StaticResource LinkButton}" Click="CheckBack_Click" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE72B;" Margin="0,2,8,0" />
+                            <TextBlock Text="Geri" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock Text="Sorun kontrolü" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <Button x:Name="CheckAgain" Style="{StaticResource LinkButton}" Click="CheckAgain_Click" HorizontalAlignment="Right" Margin="0,0,10,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE72C;" Margin="0,2,7,0" />
+                            <TextBlock Text="Yeniden denetle" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+                <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="22,0,22,0" Padding="8,10,4,10">
+                    <ScrollViewer x:Name="CheckScroll" ScrollChanged="Soft_ScrollChanged" Style="{StaticResource OverlayScroll}">
+                        <ItemsControl x:Name="CheckList" Margin="12,0,16,0" />
+                    </ScrollViewer>
+                </Border>
+                <Grid Grid.Row="2" Margin="22,10,22,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Foreground="#5E6788" FontSize="11" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,16,0"
+                               Text="Bu bilgiler yalnızca bu bilgisayarda gösterilir, hiçbir yere gönderilmez. Kayıtlar'daki &quot;Masaüstüne kaydet&quot; dosyasına da eklenir." />
+                    <Button Grid.Column="1" Style="{StaticResource DialogButton}" Height="30" Padding="14,0" FontSize="12.5" FocusVisualStyle="{x:Null}"
+                            Click="Goodbye_Click" ToolTip="GoodbyeDPI açıkken VEYRO'nun ne yapacağını seçin">
+                        <TextBlock x:Name="GoodbyeText" Text="GoodbyeDPI açıkken: sor" />
+                    </Button>
                 </Grid>
             </Grid>
 

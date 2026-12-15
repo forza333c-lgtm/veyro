@@ -5,7 +5,7 @@ use crate::log;
 use crate::service::{Options, Service, Status};
 use crate::sync::{LockExt, Reconciler};
 use crate::sys;
-use std::sync::atomic::{AtomicBool, Ordering::*};
+use std::sync::atomic::{AtomicBool, AtomicU8, Ordering::*};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
@@ -22,6 +22,19 @@ static CONTROLLER: OnceLock<Arc<Controller>> = OnceLock::new();
 
 /// Pencerenin gosterecegi Windows bildirimi (baslik, metin).
 pub static NOTICE: Mutex<Option<(&str, &str)>> = Mutex::new(None);
+
+/// VEYRO neyi bekliyor: 0 hicbir sey, 1 orijinal VEYRO, 2 GoodbyeDPI (pencere durum yazisi icin).
+pub static CONFLICT: AtomicU8 = AtomicU8::new(0);
+
+/// GoodbyeDPI acik ve kullanici "birlikte calistir" dememis: VEYRO bekler. Iki program ayni Discord paketlerini
+/// degistirirse baglanti bozulabilir.
+pub fn goodbye_blocks() -> bool {
+    sys::settings::goodbye() != sys::settings::TOGETHER && sys::process_running(&["goodbyedpi.exe"])
+}
+
+fn conflict_now() -> u8 {
+    if sys::original_veyro_running() { 1 } else if goodbye_blocks() { 2 } else { 0 }
+}
 
 pub fn controller() -> Option<&'static Arc<Controller>> {
     CONTROLLER.get()
@@ -40,6 +53,12 @@ impl Controller {
 
     pub fn set_blocked(&self, v: bool) {
         self.blocked.store(v, SeqCst);
+    }
+
+    /// Acilista: `conflict_now` sonucu (0, 1, 2); 0 disi her deger motorlari kapali tutar.
+    pub fn set_conflict(&self, v: u8) {
+        CONFLICT.store(v, SeqCst);
+        self.set_blocked(v != 0);
     }
 
     pub fn blocked(&self) -> bool {
@@ -121,23 +140,30 @@ pub fn spawn_conflict_watch(c: &'static Arc<Controller>) {
         .spawn(|| {
             let t0 = Instant::now();
             loop {
-                let original = sys::original_veyro_running();
-                let was = c.blocked.swap(original, SeqCst);
-                if original && !was {
+                let now = conflict_now();
+                let before = CONFLICT.swap(now, SeqCst);
+                let was = c.blocked.swap(now != 0, SeqCst);
+                if now != 0 && !was {
                     let active = c.user_wants();
                     if c.service().is_some() {
-                        log::event("Duraklatılıyor: orijinal VEYRO açıldı");
+                        log::event(if now == 1 { "Duraklatılıyor: orijinal VEYRO açıldı" } else { "Duraklatılıyor: GoodbyeDPI açıldı" });
                     }
                     c.reconcile();
-                    if active {
+                    if active && now == 1 {
                         log::warn("Eski VEYRO sürümü açıldı; çakışmamak için bu sürüm duraklatıldı.");
                         *NOTICE.locked() = Some((
                             "VEYRO duraklatıldı",
                             "Eski VEYRO sürümü açık olduğu için bu sürüm duraklatıldı. Eskisini kapatınca kendiliğinden devam eder.",
                         ));
+                    } else if active {
+                        log::warn("GoodbyeDPI açıldı; ikisi aynı anda Discord bağlantısını bozabileceği için VEYRO bekliyor.");
+                        *NOTICE.locked() = Some((
+                            "VEYRO bekliyor",
+                            "GoodbyeDPI açık olduğu için VEYRO bekliyor. GoodbyeDPI kapanınca kendiliğinden başlar.",
+                        ));
                     }
-                } else if !original && was && c.user_wants() {
-                    log::info("Eski VEYRO sürümü kapandı; bu sürüm devam ediyor.");
+                } else if now == 0 && was && c.user_wants() {
+                    log::info(if before == 2 { "GoodbyeDPI kapandı (ya da birlikte çalıştırma seçildi); VEYRO başlıyor." } else { "Eski VEYRO sürümü kapandı; bu sürüm devam ediyor." });
                     c.reconcile();
                 }
                 // Oturum acilisinda ikisi ayni anda baslayabilir: ilk dakika sik bak.
