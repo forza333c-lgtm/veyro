@@ -59,6 +59,7 @@ public partial class MainWindow
 
     private void AfterRefresh()
     {
+        if (DetailsPanel.IsVisible) ShowEvents(true);   // MainWindow.Pages.cs
         if (!_bridgeReady) return;
         var st = App.Current.ProtectionWanted ? App.Current.Service?.GetStatus() : null;
 

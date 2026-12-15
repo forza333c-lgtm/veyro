@@ -41,10 +41,10 @@ public partial class MainWindow
             "VEYRO konuşma sesinin paketlerine dokunmaz. Ses kesiliyor veya robot gibi geliyorsa Wi-Fi'yi ve internetinizi denetleyin."),
 
         new("method", "Bağlantı yöntemi nedir, değiştirmeli miyim?",
-            "VEYRO'nun engeli aşmak için 11 yöntemi var. \"Otomatik\" seçiliyken internetinizde çalışanı kendisi bulur; çalışan yöntem bozulursa başkasına geçer. Çoğu kişi bu ayara hiç dokunmaz.",
+            "VEYRO'nun Discord'a bağlanmak için 11 yöntemi var. \"Otomatik\" seçiliyken internetinizde çalışanı kendisi bulur; çalışan yöntem bozulursa başkasına geçer. Çoğu kişi bu ayara hiç dokunmaz.",
             new[]
             {
-                "Ana ekranda Ayarlar → Bağlantı yöntemi → \"Değiştir\" ile açılır.",
+                "Ana ekrandaki \"Bağlantı yöntemi\" kutusunda \"Değiştir\"e basınca açılır.",
                 "\"Hepsini sına\" her yöntemi kısaca dener ve yanına \"Çalışıyor\", \"Kararsız\" veya \"Çalışmıyor\" yazar. Kullandığınız yöntemi değiştirmez.",
                 "Elle bir yöntem seçerseniz VEYRO onu kendiliğinden değiştirmez; bağlantı bozulursa yeniden \"Otomatik\"i seçin.",
             },

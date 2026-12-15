@@ -4,7 +4,7 @@
 ; The AppId is the one of the Rust trial: installing this version replaces the trial and 2.1.0 too.
 #define AppName "VEYRO"
 #ifndef AppVersion
-  #define AppVersion "2.5.0"
+  #define AppVersion "2.5.1"
 #endif
 #define Dist "..\artifacts\dist"
 

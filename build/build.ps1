@@ -2,10 +2,10 @@
 Builds VEYRO with the Rust engine into app-rust\artifacts\dist. The original app\ folder is only read.
 Gates (any failure stops the build):
   1. Release build (engine + window, x64)   2. WinDivert 2.2.2 hashes   3. privacy scan   4. VEYRO.exe --selftest (no admin needed)
-Usage: powershell -ExecutionPolicy Bypass -File app-rust\build\build.ps1 [-Version 2.5.0] [-SkipOnlineSelfTest]
+Usage: powershell -ExecutionPolicy Bypass -File app-rust\build\build.ps1 [-Version 2.5.1] [-SkipOnlineSelfTest]
 (ASCII-only script for PowerShell 5.1)
 #>
-param([string]$Version = '2.5.0', [switch]$SkipOnlineSelfTest)
+param([string]$Version = '2.5.1', [switch]$SkipOnlineSelfTest)
 $ErrorActionPreference = 'Stop'
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'; $env:DOTNET_NOLOGO = '1'
 $root = Split-Path -Parent $PSScriptRoot

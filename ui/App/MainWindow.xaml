@@ -178,14 +178,14 @@
                 </Border>
 
                 <!-- four values in one row -->
-                <UniformGrid Grid.Row="1" Columns="4" Margin="0,12,0,0">
-                    <Border Style="{StaticResource CardBorder}" Padding="18,11" Margin="0,0,6,0">
+                <UniformGrid Grid.Row="1" Columns="4" Margin="-5,12,-5,0">
+                    <Border Style="{StaticResource CardBorder}" Padding="18,11" Margin="5,0">
                         <StackPanel>
                             <TextBlock Text="Bağlantı" Foreground="#9AA3C0" FontSize="12.5" />
                             <TextBlock x:Name="ConnValue" Text="—" Style="{StaticResource StatValue}" FontSize="20" Margin="0,3,0,0" />
                         </StackPanel>
                     </Border>
-                    <Border Style="{StaticResource CardBorder}" Padding="18,11" Margin="3,0,3,0">
+                    <Border Style="{StaticResource CardBorder}" Padding="18,11" Margin="5,0">
                         <StackPanel>
                             <TextBlock Text="Sağlık" Foreground="#9AA3C0" FontSize="12.5" />
                             <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
@@ -194,13 +194,13 @@
                             </StackPanel>
                         </StackPanel>
                     </Border>
-                    <Border Style="{StaticResource CardBorder}" Padding="18,11" Margin="3,0,3,0">
+                    <Border Style="{StaticResource CardBorder}" Padding="18,11" Margin="5,0">
                         <StackPanel>
                             <TextBlock Text="DNS" Foreground="#9AA3C0" FontSize="12.5" />
                             <TextBlock x:Name="DnsValue" Text="—" Style="{StaticResource StatValue}" FontSize="20" Margin="0,3,0,0" />
                         </StackPanel>
                     </Border>
-                    <Border Style="{StaticResource CardBorder}" Padding="18,11" Margin="6,0,0,0">
+                    <Border Style="{StaticResource CardBorder}" Padding="18,11" Margin="5,0">
                         <StackPanel>
                             <TextBlock Text="Süre" Foreground="#9AA3C0" FontSize="12.5" />
                             <TextBlock x:Name="UptimeValue" Text="—" Style="{StaticResource StatValue}" FontSize="20" Margin="0,3,0,0" />
@@ -209,8 +209,8 @@
                 </UniformGrid>
 
                 <!-- three setting cards -->
-                <UniformGrid Grid.Row="2" Columns="3" Margin="0,12,0,0">
-                    <Border Style="{StaticResource CardBorder}" Padding="18,14,18,14" Margin="0,0,6,0">
+                <UniformGrid Grid.Row="2" Columns="3" Margin="-5,12,-5,0">
+                    <Border Style="{StaticResource CardBorder}" Padding="18,14,18,14" Margin="5,0">
                         <Grid>
                             <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                             <TextBlock FontFamily="{StaticResource Icons}" Text="&#xEA8F;" FontSize="17" Foreground="#9FB0E8" VerticalAlignment="Center" />
@@ -219,7 +219,7 @@
                             <TextBlock Grid.Row="2" Text="Saatin yanında görünür" Foreground="#9AA3C0" FontSize="12" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
                         </Grid>
                     </Border>
-                    <Border Style="{StaticResource CardBorder}" Padding="18,14,18,14" Margin="3,0,3,0">
+                    <Border Style="{StaticResource CardBorder}" Padding="18,14,18,14" Margin="5,0">
                         <Grid>
                             <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                             <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE7E8;" FontSize="17" Foreground="#9FB0E8" VerticalAlignment="Center" />
@@ -229,11 +229,11 @@
                         </Grid>
                     </Border>
                     <!-- RUST:begin connection method -->
-                    <Border Style="{StaticResource CardBorder}" Padding="18,14,18,14" Margin="6,0,0,0">
+                    <Border Style="{StaticResource CardBorder}" Padding="18,14,18,14" Margin="5,0">
                         <Grid x:Name="MethodSetting" IsVisibleChanged="MethodSetting_VisibleChanged">
                             <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                             <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE8AB;" FontSize="17" Foreground="#9FB0E8" VerticalAlignment="Center" />
-                            <Button Content="Değiştir" Style="{StaticResource DialogButton}" Height="26" MinWidth="74" Padding="12,0" FontSize="12"
+                            <Button Content="Değiştir" Style="{StaticResource DialogButton}" Height="26" MinWidth="74" Padding="12,0" Margin="0,-1" FontSize="12"
                                     FocusVisualStyle="{x:Null}" HorizontalAlignment="Right" VerticalAlignment="Center" Click="Method_Click" />
                             <TextBlock Grid.Row="1" Text="Bağlantı yöntemi" FontWeight="SemiBold" FontSize="13.5" Margin="0,12,0,0" />
                             <TextBlock x:Name="MethodSummary" Grid.Row="2" Text="Otomatik (önerilir)" Foreground="#9AA3C0" FontSize="12" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
@@ -288,7 +288,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <Grid Margin="12,0,22,8">
+                <Grid Margin="12,0,12,8">
                     <Button Style="{StaticResource LinkButton}" Click="DetailsBack_Click" HorizontalAlignment="Left">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE72B;" Margin="0,2,8,0" />
@@ -296,7 +296,7 @@
                         </StackPanel>
                     </Button>
                     <TextBlock Text="Ayrıntılar" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    <TextBlock x:Name="LastCheck" Text="" Style="{StaticResource StatLabel}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    <TextBlock x:Name="LastCheck" Text="" Style="{StaticResource StatLabel}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" />
                 </Grid>
                 <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="22,0,22,16" Padding="20,16">
                     <Grid>
@@ -312,19 +312,18 @@
                         <TextBlock Grid.Row="0" Text="Yöntem" Foreground="{StaticResource Muted}" Margin="0,4,24,4" />
                         <TextBlock Grid.Row="0" Grid.Column="1" x:Name="StrategyValue" TextTrimming="CharacterEllipsis" Margin="0,4" />
                         <TextBlock Grid.Row="1" Text="Sürücü" Foreground="{StaticResource Muted}" Margin="0,4,24,4" />
-                        <TextBlock Grid.Row="1" Grid.Column="1" x:Name="DriverValue" Margin="0,4" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" x:Name="DriverValue" TextTrimming="CharacterEllipsis" Margin="0,4" />
                         <TextBlock Grid.Row="2" Text="Bağlantılar" Foreground="{StaticResource Muted}" Margin="0,4,24,4" />
-                        <TextBlock Grid.Row="2" Grid.Column="1" x:Name="ConnHint" Margin="0,4" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" x:Name="ConnHint" TextTrimming="CharacterEllipsis" Margin="0,4" />
                         <TextBlock Grid.Row="3" Text="Kesilen / yanıtsız" Foreground="{StaticResource Muted}" Margin="0,4,24,4" />
                         <TextBlock Grid.Row="3" Grid.Column="1" x:Name="FailValue" TextTrimming="CharacterEllipsis" Margin="0,4" />
                         <TextBlock Grid.Row="4" Text="Sağlık" Foreground="{StaticResource Muted}" Margin="0,4,24,4" />
-                        <TextBlock Grid.Row="4" Grid.Column="1" x:Name="HealthHint" Margin="0,4" />
+                        <TextBlock Grid.Row="4" Grid.Column="1" x:Name="HealthHint" TextTrimming="CharacterEllipsis" Margin="0,4" />
                         <TextBlock Grid.Row="5" Text="DNS" Foreground="{StaticResource Muted}" Margin="0,4,24,4" />
-                        <TextBlock Grid.Row="5" Grid.Column="1" x:Name="DnsHint" Margin="0,4" />
+                        <TextBlock Grid.Row="5" Grid.Column="1" x:Name="DnsHint" TextTrimming="CharacterEllipsis" Margin="0,4" />
                         <TextBlock Grid.Row="6" Text="Kurtarma" Foreground="{StaticResource Muted}" Margin="0,4,24,4" />
                         <TextBlock Grid.Row="6" Grid.Column="1" x:Name="RecoveryValue" TextTrimming="CharacterEllipsis" Margin="0,4" />
-                        <TextBlock Grid.Row="7" Text="Son olay" Foreground="{StaticResource Muted}" Margin="0,4,24,4" VerticalAlignment="Top" />
-                        <TextBlock Grid.Row="7" Grid.Column="1" x:Name="LastEvent" TextWrapping="Wrap" Margin="0,4" />
+                        <TextBlock Grid.Row="7" Grid.ColumnSpan="2" x:Name="LastEvent" Visibility="Collapsed" />
                         <TextBlock Grid.Row="8" Grid.ColumnSpan="2" x:Name="UptimeHint" Visibility="Collapsed" />
                         <!-- last 30 minutes chart (moved here from the main window in 2.4.0) and the latest events -->
                         <Grid Grid.Row="8" Grid.ColumnSpan="2" Margin="0,10,0,0">
@@ -347,23 +346,9 @@
                                     <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE72A;" FontSize="10" Margin="7,3,0,0" />
                                 </StackPanel>
                             </Button>
-                            <ItemsControl x:Name="DetailsEvents" Grid.Row="3" ClipToBounds="True" VerticalAlignment="Top" SizeChanged="DetailsEvents_SizeChanged">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Grid Height="22">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="14" />
-                                                <ColumnDefinition Width="62" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <Ellipse Width="7" Height="7" Fill="{Binding Dot}" VerticalAlignment="Top" Margin="0,6,0,0" HorizontalAlignment="Left" />
-                                            <TextBlock Grid.Column="1" Text="{Binding Time}" Foreground="#6E7798" FontSize="12" />
-                                            <TextBlock Grid.Column="2" Text="{Binding Text}" TextTrimming="CharacterEllipsis" FontSize="12" Foreground="#C9CFE3" />
-                                        </Grid>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                            <TextBlock x:Name="DetailsEventsEmpty" Grid.Row="3" Text="Bu oturumda henüz olay yok." Foreground="#6E7798" FontSize="12" Visibility="Collapsed" />
+                            <!-- three fixed places, filled by MainWindow.Pages.cs -->
+                            <Canvas x:Name="EventRows" Grid.Row="3" Height="72" VerticalAlignment="Top" ClipToBounds="True" />
+                            <TextBlock x:Name="DetailsEventsEmpty" Grid.Row="3" Margin="0,4,0,0" VerticalAlignment="Top" Text="Bu oturumda henüz olay yok." Foreground="#6E7798" FontSize="12" Visibility="Collapsed" />
                             <TextBlock x:Name="DetailsVersion" Grid.Row="4" Foreground="#4A5372" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Bottom" TextAlignment="Right" />
                             <TextBlock Grid.Row="4" Foreground="#5E6788" FontSize="11.5" TextWrapping="Wrap" Margin="0,8,280,0"
                                    Text="Pencereyi kapatınca VEYRO arka planda çalışmaya devam eder. Bu sayfadaki bilgiler yalnızca bu oturuma aittir." />
@@ -380,7 +365,7 @@
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <Grid Margin="12,0,22,8">
+                <Grid Margin="12,0,12,8">
                     <Button Style="{StaticResource LinkButton}" Click="MethodBack_Click" HorizontalAlignment="Left">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE72B;" Margin="0,2,8,0" />
@@ -390,7 +375,7 @@
                     <TextBlock Text="Bağlantı yöntemi" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Grid>
                 <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="22,0,22,0" Padding="8,8,4,8">
-                    <ScrollViewer x:Name="MethodScroll" Style="{StaticResource OverlayScroll}">
+                    <ScrollViewer x:Name="MethodScroll" ScrollChanged="Soft_ScrollChanged" Style="{StaticResource OverlayScroll}">
                         <ItemsControl x:Name="MethodList" Margin="0,0,14,0" />
                     </ScrollViewer>
                 </Border>
@@ -409,7 +394,7 @@
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <Grid Margin="12,0,22,8">
+                <Grid Margin="12,0,12,8">
                     <Button Style="{StaticResource LinkButton}" Click="LogsBack_Click" HorizontalAlignment="Left">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE72B;" Margin="0,2,8,0" />
@@ -419,7 +404,7 @@
                     <TextBlock Text="Kayıtlar" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Grid>
                 <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="22,0,22,0" Padding="4,8,4,8">
-                    <ScrollViewer x:Name="LogsScroll" Style="{StaticResource OverlayScroll}">
+                    <ScrollViewer x:Name="LogsScroll" ScrollChanged="Soft_ScrollChanged" Style="{StaticResource OverlayScroll}">
                         <ItemsControl x:Name="LogsList" Margin="10,0,14,0">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -471,7 +456,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <Grid Margin="12,0,22,8">
+                <Grid Margin="12,0,12,8">
                     <Button Style="{StaticResource LinkButton}" Click="HelpBack_Click" HorizontalAlignment="Left">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE72B;" Margin="0,2,8,0" />
@@ -500,13 +485,14 @@
                                 </Button>
                             </StackPanel>
                         </Border>
-                        <ScrollViewer Style="{StaticResource OverlayScroll}">
-                            <ItemsControl x:Name="TopicList" />
+                        <ScrollViewer Style="{StaticResource OverlayScroll}" ScrollChanged="Soft_ScrollChanged">
+                            <ItemsControl x:Name="TopicList" Margin="0,0,-6,0" ButtonBase.Click="TopicList_Click" />
                         </ScrollViewer>
                     </DockPanel>
                     <Border Grid.Column="2" Style="{StaticResource CardBorder}" Padding="18,14,8,14">
-                        <ScrollViewer x:Name="HelpScroll" Style="{StaticResource OverlayScroll}">
-                            <StackPanel Margin="0,0,12,0">
+                        <ScrollViewer x:Name="HelpScroll" ScrollChanged="Soft_ScrollChanged" Style="{StaticResource OverlayScroll}">
+                            <StackPanel x:Name="HelpBody" Margin="0,0,12,0">
+                                <StackPanel.RenderTransform><TranslateTransform x:Name="HelpBodyShift" /></StackPanel.RenderTransform>
                                 <TextBlock x:Name="HelpTitle" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
                                 <TextBlock x:Name="HelpIntro" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,4" />
                                 <ItemsControl x:Name="HelpSteps" />

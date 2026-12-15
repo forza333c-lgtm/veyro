@@ -49,14 +49,6 @@ public partial class MainWindow
 
     private void Chart_SizeChanged(object sender, SizeChangedEventArgs e) => DrawChart(false);
 
-    /// <summary>Latest events: show only whole rows (22 px each), never a row cut in half at the bottom.</summary>
-    private void DetailsEvents_SizeChanged(object sender, SizeChangedEventArgs e)
-    {
-        double room = ((Grid)DetailsEvents.Parent).RowDefinitions[3].ActualHeight;   // the "*" row the list sits in
-        double fit = Math.Max(0, Math.Floor(room / 22) * 22);
-        if (Math.Abs(DetailsEvents.MaxHeight - fit) > 0.5) DetailsEvents.MaxHeight = fit;
-    }
-
     private void DrawChart(bool animate)
     {
         double w = Chart.ActualWidth, h = Chart.ActualHeight;
@@ -256,17 +248,12 @@ public partial class MainWindow
 
     private void Details_Click(object sender, RoutedEventArgs e)
     {
-        // The space under the technical lines shows the latest events (the same lines as the Logs page, newest first).
-        var rows = Log.Snapshot().Reverse().Take(7).Select(l => new LogRow(l.Time.ToString("HH:mm:ss"), l.Text, Brush(l.Level switch
-        {
-            LogLevel.Error => "#F87171", LogLevel.Warn => "#FBBF24", LogLevel.Ok => "#22D3EE", _ => "#5E6788",
-        }))).ToList();
-        DetailsEvents.ItemsSource = rows;
-        DetailsEventsEmpty.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         var v = typeof(MainWindow).Assembly.GetName().Version;
         // LGPLv3 4(c): where VEYRO shows its copyright, WinDivert's notice and the place of its license are shown too.
         DetailsVersion.Text = $"VEYRO {v.Major}.{v.Minor}.{v.Build} · {Program.Signature}\nWinDivert © basil00 · LGPLv3 · lisanslar klasörü";
         SlideIn(DetailsPanel, DetailsShift);
+        DetailsPanel.UpdateLayout();   // the list needs its width
+        ShowEvents(false);
     }
 
     private void DetailsBack_Click(object sender, RoutedEventArgs e) => SlideOut(DetailsPanel, DetailsShift);
