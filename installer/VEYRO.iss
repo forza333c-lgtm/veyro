@@ -4,7 +4,7 @@
 ; The AppId is the one of the Rust trial: installing this version replaces the trial and 2.1.0 too.
 #define AppName "VEYRO"
 #ifndef AppVersion
-  #define AppVersion "2.5.3"
+  #define AppVersion "2.5.4"
 #endif
 #define Dist "..\artifacts\dist"
 
@@ -94,6 +94,9 @@ const
   Instance = 'Global\VEYRO-RS.Instance';
   // The old C# VEYRO (1.2.5 and earlier); a 32-bit installer, so it is in the 32-bit registry view.
   OldKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{8C2D5E47-1B9A-4F36-A0D8-6E3F71B4C925}_is1';
+  ThisKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{5B0E6C1D-94A7-4E0B-9D52-2F6A7C83E1B4}_is1';
+  // The 2.5.2.2 trial: another AppId but the same folder and tasks. Its own uninstaller would remove THIS version's files.
+  TrialKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{4184D25E-52F3-4BDD-A9A5-5689332B4E72}_is1';
 
 var
   OldAutoStart, TasksPageSeen, FilesVerified: Boolean;
@@ -145,10 +148,40 @@ begin
     Exec(ExpandConstant('{sys}\schtasks.exe'), '/Query /TN "VEYRO"', '', SW_HIDE, ewWaitUntilTerminated, rc) and (rc = 0);
 end;
 
+// Update: "start with Windows" was switched off inside VEYRO (no task)? Then it must not be offered switched on again.
+function AutoStartSwitchedOff: Boolean;
+var
+  rc: Integer;
+begin
+  Result := (RegKeyExists(HKLM64, ThisKey) or RegKeyExists(HKLM64, TrialKey)) and
+    Exec(ExpandConstant('{cmd}'), '/C schtasks /Query /FO CSV /NH | findstr /L /C:"VEYRO-RS-S-1-"', ExpandConstant('{sys}'), SW_HIDE, ewWaitUntilTerminated, rc) and (rc = 1);
+end;
+
+// Takes the 2.5.2.2 trial out of "Installed apps": only its list entry and its own uninstaller files, nothing else.
+procedure ForgetTrial;
+var
+  u: String;
+begin
+  if not RegQueryStringValue(HKLM64, TrialKey, 'UninstallString', u) then
+    exit;
+  u := RemoveQuotes(u);
+  if (CompareText(ExtractFileDir(u), ExpandConstant('{app}')) = 0) and (Pos('unins', Lowercase(ExtractFileName(u))) = 1)
+    and (CompareText(u, ExpandConstant('{uninstallexe}')) <> 0) then
+  begin
+    DeleteFile(u);
+    DeleteFile(ChangeFileExt(u, '.dat'));
+    DeleteFile(ChangeFileExt(u, '.msg'));
+  end;
+  RegDeleteKeyIncludingSubkeys(HKLM64, TrialKey);
+end;
+
 procedure CurPageChanged(CurPageID: Integer);
 begin
-  if (CurPageID = wpSelectTasks) and OldAutoStart and not TasksPageSeen then
-    WizardSelectTasks('autostart');
+  if (CurPageID = wpSelectTasks) and not TasksPageSeen then
+    if OldAutoStart then
+      WizardSelectTasks('autostart')
+    else if AutoStartSwitchedOff then
+      WizardSelectTasks('!autostart');
   if CurPageID = wpSelectTasks then
     TasksPageSeen := True;
 end;
@@ -284,6 +317,11 @@ begin
       SuppressibleMsgBox('Kurulan dosyalar doğrulanamadı. VEYRO başlatılmadı ve başlangıç ayarları yapılmadı.' + #13#10#13#10 +
         'Windows Güvenliği > Koruma geçmişi bölümüne bakın, sonra kurulumu resmî sayfadan indirip yeniden çalıştırın.', mbError, MB_OK, IDOK);
       exit;
+    end;
+    try
+      ForgetTrial;
+    except
+      Log('Trial entry not removed: ' + GetExceptionMessage);
     end;
     Enable('noprompt', '--quicklaunch-on', '"Yönetici izni sorma"');
     Enable('autostart', '--autostart-on', '"Windows açılınca başlat"');

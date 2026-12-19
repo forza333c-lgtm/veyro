@@ -59,10 +59,10 @@ public partial class MainWindow
     }
 
     /// <summary>Asked once; the answer is kept (engine settings) and can be changed on the check page.</summary>
-    private void AskGoodbye()
+    private void AskGoodbye(string title = "GoodbyeDPI açık")
     {
         // The closing X / Esc means "Bekle": the safe choice.
-        bool together = ConfirmDialog.Ask(this, "GoodbyeDPI açık",
+        bool together = ConfirmDialog.Ask(this, title,
             "VEYRO ile GoodbyeDPI aynı anda Discord bağlantısına dokunursa bağlantı bozulabilir. VEYRO, GoodbyeDPI kapanınca kendiliğinden başlayabilir.\n\n" +
             "Seçiminiz hatırlanır, bir daha sorulmaz. Kayıtlar → Sorun kontrolü'nden değiştirebilirsiniz.",
             "Birlikte çalıştır", "Bekle (önerilir)", destructive: true);
@@ -71,7 +71,7 @@ public partial class MainWindow
         GoodbyeText.Text = GoodbyeLabel();
     }
 
-    private static string GoodbyeLabel() => "GoodbyeDPI açıkken: " + RustEngine.GoodbyeChoice switch { 2 => "birlikte çalıştır", 1 => "bekle", _ => "sor" };
+    private static string GoodbyeLabel() => "Benzer program açıkken: " + RustEngine.GoodbyeChoice switch { 2 => "birlikte çalış", 1 => "bekle", _ => "bana sor" };
 
     // ---- the page ----
 
@@ -93,7 +93,7 @@ public partial class MainWindow
 
     private void Goodbye_Click(object sender, RoutedEventArgs e)
     {
-        AskGoodbye();
+        AskGoodbye("Benzer program açıkken"); // from the button: GoodbyeDPI may not be running
         RunChecks();
     }
 

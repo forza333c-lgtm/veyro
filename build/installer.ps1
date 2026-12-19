@@ -1,8 +1,8 @@
 <#
 build.ps1 (all gates), then Inno Setup. Output: app-rust\artifacts\installer\VEYRO-Kurulum-<version>.exe
-Usage: powershell -ExecutionPolicy Bypass -File app-rust\build\installer.ps1 [-Version 2.5.3]   (ASCII-only script)
+Usage: powershell -ExecutionPolicy Bypass -File app-rust\build\installer.ps1 [-Version 2.5.4]   (ASCII-only script)
 #>
-param([string]$Version = '2.5.3')
+param([string]$Version = '2.5.4')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'build.ps1') -Version $Version

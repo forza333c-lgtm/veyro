@@ -144,13 +144,32 @@ internal static class Diagnose
         return null;
     }
 
-    private static string? StartProblem(bool delete)
+    /// <summary>The reason the engine saved for this run of the task. Kept until VEYRO starts with Windows again (the engine deletes it then).</summary>
+    private static string? StartProblem(DateTime run)
     {
         string f = Path.Combine(DataDir, StartProblemFile);
-        if (!File.Exists(f)) return null;
+        if (!File.Exists(f) || File.GetLastWriteTime(f) < run.AddSeconds(-2)) return null;
         var lines = File.ReadAllLines(f);
-        if (delete) File.Delete(f);
         return lines.Length >= 2 ? $"{lines[1]} ({lines[0]})" : null;
+    }
+
+    /// <summary>
+    /// Did VEYRO really start in this run of the task (its own log says so)? The task's result alone cannot tell: when a running
+    /// VEYRO is ended from outside (Task Manager), Windows records the same code 1 as for a failed start.
+    /// </summary>
+    internal static bool StartedAt(string dir, DateTime run)
+    {
+        if (!Directory.Exists(dir)) return false;
+        foreach (string f in Directory.GetFiles(dir, "health*.log").Where(f => File.GetLastWriteTime(f) >= run.AddSeconds(-2)))
+        {
+            using var r = new StreamReader(new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
+            while (r.ReadLine() is { } line)
+                if (line.Length > 24 && line.IndexOf(" VEYRO basladi", StringComparison.Ordinal) == 23 &&
+                    DateTime.TryParseExact(line.Substring(0, 23), "yyyy-MM-dd HH:mm:ss.fff", System.Globalization.CultureInfo.InvariantCulture,
+                                           System.Globalization.DateTimeStyles.None, out var at) &&
+                    at >= run.AddSeconds(-2) && at <= run.AddSeconds(60)) return true;
+        }
+        return false;
     }
 
     private static string TaskResult(int r) => unchecked((uint)r) switch
@@ -168,21 +187,22 @@ internal static class Diagnose
         if (!RustEngine.AutoStart) return new(CheckLevel.Info, T, "Kapalı. Açmak için ana ekrandaki \"Windows açılınca başlat\" anahtarını kullanın.");
         var t = AutoStartTask();
         if (t == null) return new(CheckLevel.Info, T, "Açık; Windows'un görev kaydı okunamadı.");
-        string path = Path.Combine(DataDir, StartProblemFile);
-        string? problem = File.Exists(path) && File.GetLastWriteTime(path) >= t.LastRun.AddSeconds(-2) ? StartProblem(false) : null;
+        string? problem = StartProblem(t.LastRun);
         bool thisBoot = t.LastRun >= BootTime.AddMinutes(-1);
         string when = t.LastRun.Date == DateTime.Today ? t.LastRun.ToString("HH:mm") : t.LastRun.ToString("dd.MM HH:mm");
         if (t.LastResult == 0x41303) return new(CheckLevel.Info, T, "Görev henüz çalışmadı. İlk oturum açılışı bekleniyor.");
         if (thisBoot && t.LastResult == 0) return new(CheckLevel.Info, T, $"Görev {when} saatinde hatasız sonlandı. VEYRO'nun hâlâ çalıştığı bu kayıttan anlaşılamaz.");
         if (thisBoot && t.LastResult == 0x41301) return new(CheckLevel.Ok, T, $"Windows görevi bu açılışta çalıştı ({when}). Bağlantı durumunu VEYRO satırından kontrol edin.");
-        if (thisBoot) return new(CheckLevel.Problem, T, "Bu açılışta başlayamadı: " + (problem ?? TaskResult(t.LastResult)));
+        if (thisBoot && problem == null && StartedAt(DataDir, t.LastRun))
+            return new(CheckLevel.Info, T, $"Windows VEYRO'yu {when} saatinde başlattı, çalıştı; sonra dışarıdan kapatıldı (örneğin Görev Yöneticisi). Otomatik başlatma çalışıyor. Kapatmak için VEYRO'daki \"Tamamen kapat\"ı kullanın.");
+        if (thisBoot) return new(CheckLevel.Problem, T, $"Bu açılışta başlayamadı ({when}): " + (problem ?? TaskResult(t.LastResult)) + " Bu satır, bilgisayar yeniden başlatılınca yenilenir.");
         if (problem != null) return new(CheckLevel.Warn, T, "Son denemede başlayamadı: " + problem);
         return new(CheckLevel.Warn, T, "Bu açılışta çalışmadı. Bilgisayar uykudan veya hazırda bekletmeden açıldıysa bu normaldir: Windows VEYRO'yu oturum açılırken başlatır.");
     }
 
     /// <summary>
     /// Once, when the window opens: did VEYRO fail to start with Windows? Null when there is nothing to say. Each problem is
-    /// told only once (the engine's note is deleted, a missed start is remembered for this boot).
+    /// told only once (the run it belongs to is remembered).
     /// </summary>
     public static string? StartNote()
     {
@@ -192,13 +212,12 @@ internal static class Diagnose
         bool ran = t.LastRun >= BootTime.AddMinutes(-1);
         if (!ran || t.LastResult == 0 || t.LastResult == 0x41301) return null;
         if ((DateTime.Now - t.LastRun).TotalSeconds < 90) return null;
-        string noted = Path.Combine(DataDir, NotedFile), boot = BootTime.ToString("yyyy-MM-dd HH:mm");
-        if (File.Exists(noted) && File.ReadAllText(noted).Trim() == boot) return null;
+        string? problem = StartProblem(t.LastRun);
+        if (problem == null && StartedAt(DataDir, t.LastRun)) return null;   // it did start; ended later from outside
+        string noted = Path.Combine(DataDir, NotedFile), run = t.LastRun.ToString("yyyy-MM-dd HH:mm:ss");
+        if (File.Exists(noted) && File.ReadAllText(noted).Trim() == run) return null;
         Directory.CreateDirectory(DataDir);
-        File.WriteAllText(noted, boot);
-        var path = Path.Combine(DataDir, StartProblemFile);
-        string? problem = File.Exists(path) && File.GetLastWriteTime(path) >= t.LastRun.AddSeconds(-2)
-            ? StartProblem(true) : null;
+        File.WriteAllText(noted, run);
         return "Windows ile başlatma görevi hata bildirdi. " + (problem ?? TaskResult(t.LastResult));
     }
 

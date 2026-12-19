@@ -493,8 +493,8 @@
                     <TextBlock Foreground="#5E6788" FontSize="11" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,16,0"
                                Text="Bu bilgiler yalnızca bu bilgisayarda gösterilir, hiçbir yere gönderilmez. Kayıtlar'daki &quot;Masaüstüne kaydet&quot; dosyasına da eklenir." />
                     <Button Grid.Column="1" Style="{StaticResource DialogButton}" Height="30" Padding="14,0" FontSize="12.5" FocusVisualStyle="{x:Null}"
-                            Click="Goodbye_Click" ToolTip="GoodbyeDPI açıkken VEYRO'nun ne yapacağını seçin">
-                        <TextBlock x:Name="GoodbyeText" Text="GoodbyeDPI açıkken: sor" />
+                            Click="Goodbye_Click" ToolTip="Aynı işi yapan bir program (GoodbyeDPI) açıkken VEYRO'nun ne yapacağını seçin">
+                        <TextBlock x:Name="GoodbyeText" Text="Benzer program açıkken: bana sor" />
                     </Button>
                 </Grid>
             </Grid>
