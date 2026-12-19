@@ -26,6 +26,7 @@ internal static class InternetWatch
     private static long _answered = -1;
 
     /// <summary>True while there has been no internet for <see cref="ShowAfter"/> or longer.</summary>
+    public static bool? LastOnline { get; private set; }
     public static bool Offline => _offSince is { } t && DateTime.Now - t >= ShowAfter;
 
     public static void Start()
@@ -39,8 +40,11 @@ internal static class InternetWatch
     private static void Check()
     {
         bool? online = WindowsSaysOnline();
-        if (online == null) { _offSince = null; return; }   // Windows cannot tell: say nothing
+        if (online == null) { LastOnline = null; _offSince = null; return; }   // Windows cannot tell: say nothing
         if (DiscordAnswered()) online = true;
+        bool restored = LastOnline != true && online == true;
+        LastOnline = online;
+        if (restored) Updater.NetworkRestored();
         var now = DateTime.Now;
         var r = Step(online.Value, now, ref _offSince, ref _notified);
         if (r == Change.WentOffline)

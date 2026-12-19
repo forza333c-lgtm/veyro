@@ -20,19 +20,21 @@ internal static class StartupNotice
         {
             try
             {
+                if (!app.ProtectionWanted || RustEngine.Conflict == 1) { timer.Stop(); return; }
                 if (RustEngine.Conflict == 2)
                 {
                     timer.Stop();
                     Notices.Show(app, "VEYRO bekliyor", "GoodbyeDPI açık olduğu için VEYRO bekliyor. GoodbyeDPI kapanınca kendiliğinden başlar.");
                     return;
                 }
-                bool ready = app.Service?.IsActive == true;
+                var status = app.Service?.GetStatus();
+                bool ready = status != null && status.Active && status.Dns == "aktif" && (int)status.Health == 0 && !InternetWatch.Offline;
                 bool late = DateTime.Now - started > GiveUp;
                 if (!ready && !late) return;
                 timer.Stop();
                 if (ready)
-                    Notices.Show(app, "VEYRO çalışıyor", "Windows ile birlikte açıldı, Discord bağlantısı hazır. Pencereyi açmak için tıklayın.");
-                else if (app.ProtectionWanted)
+                    Notices.Show(app, "VEYRO çalışıyor", "Sürücü ve DNS etkin. Bağlantı ayrıntıları için tıklayın.");
+                else if (InternetWatch.LastOnline == true && !InternetWatch.Offline)
                     Notices.Show(app, "VEYRO açıldı", "Discord bağlantısı henüz hazırlanamadı. Ayrıntılar için tıklayın.");
             }
             catch { timer.Stop(); }

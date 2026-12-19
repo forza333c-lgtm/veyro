@@ -2,10 +2,10 @@
 Builds VEYRO with the Rust engine into app-rust\artifacts\dist. The original app\ folder is only read.
 Gates (any failure stops the build):
   1. Release build (engine + window, x64)   2. WinDivert 2.2.2 hashes   3. privacy scan   4. VEYRO.exe --selftest (no admin needed)
-Usage: powershell -ExecutionPolicy Bypass -File app-rust\build\build.ps1 [-Version 2.5.2] [-SkipOnlineSelfTest]
+Usage: powershell -ExecutionPolicy Bypass -File app-rust\build\build.ps1 [-Version 2.5.3] [-SkipOnlineSelfTest]
 (ASCII-only script for PowerShell 5.1)
 #>
-param([string]$Version = '2.5.2', [switch]$SkipOnlineSelfTest)
+param([string]$Version = '2.5.3', [switch]$SkipOnlineSelfTest)
 $ErrorActionPreference = 'Stop'
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'; $env:DOTNET_NOLOGO = '1'
 $root = Split-Path -Parent $PSScriptRoot
@@ -66,7 +66,8 @@ $localList = Join-Path $PSScriptRoot 'privacy-words.local.txt'
 $local = if (Test-Path $localList) { @(Get-Content $localList -Encoding UTF8 | Where-Object { $_.Trim() -and -not $_.StartsWith('#') } | ForEach-Object { $_.Trim() }) } else { @() }
 $needles = @($env:USERNAME, $env:COMPUTERNAME, $env:USERPROFILE, $mail, ($mail -split '@')[0], [Security.Principal.WindowsIdentity]::GetCurrent().User.Value,
               'C:\Users\', 'C:/Users/', 'Desktop\') + $wifi + $addr + $local | Where-Object { $_ -and $_.Length -ge 4 } | Select-Object -Unique
-$allowed = @('C:\Users\Public\Desktop\Discord.lnk', 'Desktop\Discord.lnk',    # where Discord's shortcut is looked for
+$allowed = @('https://github.com/forza333c-lgtm/veyro',  # exact public URL only (BILGI.txt), never an account name on its own
+             'C:\Users\Public\Desktop\Discord.lnk', 'Desktop\Discord.lnk',    # where Discord's shortcut is looked for
              '2026 Shadow')    # the author's signature ("© 2026 Shadow"), asked for by the user; the computer name anywhere else still fails
 $bad = @()
 foreach ($file in @(Get-ChildItem $out -Recurse -File) + @(Get-ChildItem (Join-Path $PSScriptRoot "..\installer") -Filter *.txt -File)) {

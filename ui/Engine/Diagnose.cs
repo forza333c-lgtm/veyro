@@ -41,20 +41,49 @@ internal static class Diagnose
         }
     }
 
+    public static void RecordLoadFailure()
+    {
+        try
+        {
+            Directory.CreateDirectory(DataDir);
+            File.WriteAllText(Path.Combine(DataDir, StartProblemFile),
+                $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}\nMotor dosyası yüklenemedi veya sürümü uyumsuz.");
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+    }
+
     public static List<CheckItem> Run()
     {
         var all = new List<CheckItem>();
         void Add(Func<CheckItem> f, string title)
         {
-            try { all.Add(f()); } catch (Exception ex) { all.Add(new(CheckLevel.Info, title, "Denetlenemedi: " + ex.GetBaseException().Message)); }
+            try { all.Add(f()); } catch { all.Add(new(CheckLevel.Info, title, "Kontrol tamamlanamadı.")); }
         }
         Add(EngineItem, "VEYRO");
         Add(AutoStartItem, "Windows açılınca başlatma");
         Add(FilesItem, "VEYRO dosyaları");
+        Add(() =>
+        {
+            var s = Updater.State;
+            var level = s.Phase switch
+            {
+                Updater.Stage.Error => CheckLevel.Warn,
+                Updater.Stage.Current or Updater.Stage.Ready => CheckLevel.Ok,
+                _ => CheckLevel.Info
+            };
+            string latest = s.Latest == null ? "" : $" · GitHub {s.Latest}";
+            string time = s.CheckedAt is DateTime at ? $" · Son kontrol {at:dd.MM HH:mm:ss}" : "";
+            return new CheckItem(level, "Güncelleme", $"Kurulu sürüm {Updater.Current}{latest}{time}. {s.Message}");
+        }, "Güncelleme");
         Add(AntivirusItem, "Antivirüs");
         Add(OthersItem, "Benzer programlar");
-        Add(() => InternetWatch.Offline ? new(CheckLevel.Warn, "İnternet", "Modem veya Wi-Fi bağlantısı yok. VEYRO kaynaklı değil.")
-                                        : new(CheckLevel.Ok, "İnternet", "Bağlı."), "İnternet");
+        Add(() => InternetWatch.LastOnline switch
+        {
+            true => new(CheckLevel.Ok, "İnternet", "Son kontrolde bağlantı görüldü."),
+            false when InternetWatch.Offline => new(CheckLevel.Warn, "İnternet", "Windows internet erişimi bildirmiyor."),
+            _ => new(CheckLevel.Info, "İnternet", "Bağlantı henüz doğrulanmadı.")
+        }, "İnternet");
         return all;
     }
 
@@ -79,8 +108,17 @@ internal static class Diagnose
         if (!app.ProtectionWanted) return new(CheckLevel.Info, T, "Duraklatıldı.");
         var st = app.Service?.GetStatus();
         if (st == null) return new(CheckLevel.Info, T, "Başlıyor.");
-        if (st.Active) return new(CheckLevel.Ok, T, "Çalışıyor; ağ sürücüsü açık.");
+        if (st.Active) return DriverState(st.Dns, st.Answered, (int)st.Health);
         return new(CheckLevel.Problem, T, "Ağ sürücüsü açılamıyor: " + (st.LastError ?? st.WinDivert));
+    }
+
+    internal static CheckItem DriverState(string dns, long answered, int health)
+    {
+        if (health != 0) return new(health == 2 ? CheckLevel.Problem : CheckLevel.Warn, "VEYRO", "Motor bir sorun bildirdi. Ayrıntılar bölümüne bakın.");
+        if (dns != "aktif") return new(CheckLevel.Warn, "VEYRO", "Ağ sürücüsü açık. DNS henüz etkin değil.");
+        return new(answered > 0 ? CheckLevel.Ok : CheckLevel.Info, "VEYRO", answered > 0
+            ? "Bu oturumda Discord sunucusundan yanıt alındı. Sesli oda bağlantısı ayrıca doğrulanmadı."
+            : "Sürücü ve DNS etkin. Henüz Discord sunucusundan yanıt görülmedi.");
     }
 
     // ---- start with Windows ----
@@ -130,10 +168,13 @@ internal static class Diagnose
         if (!RustEngine.AutoStart) return new(CheckLevel.Info, T, "Kapalı. Açmak için ana ekrandaki \"Windows açılınca başlat\" anahtarını kullanın.");
         var t = AutoStartTask();
         if (t == null) return new(CheckLevel.Info, T, "Açık; Windows'un görev kaydı okunamadı.");
-        string? problem = StartProblem(false);
+        string path = Path.Combine(DataDir, StartProblemFile);
+        string? problem = File.Exists(path) && File.GetLastWriteTime(path) >= t.LastRun.AddSeconds(-2) ? StartProblem(false) : null;
         bool thisBoot = t.LastRun >= BootTime.AddMinutes(-1);
         string when = t.LastRun.Date == DateTime.Today ? t.LastRun.ToString("HH:mm") : t.LastRun.ToString("dd.MM HH:mm");
-        if (thisBoot && (t.LastResult == 0 || t.LastResult == 0x41301)) return new(CheckLevel.Ok, T, $"Bu açılışta çalıştı ({when}).");
+        if (t.LastResult == 0x41303) return new(CheckLevel.Info, T, "Görev henüz çalışmadı. İlk oturum açılışı bekleniyor.");
+        if (thisBoot && t.LastResult == 0) return new(CheckLevel.Info, T, $"Görev {when} saatinde hatasız sonlandı. VEYRO'nun hâlâ çalıştığı bu kayıttan anlaşılamaz.");
+        if (thisBoot && t.LastResult == 0x41301) return new(CheckLevel.Ok, T, $"Windows görevi bu açılışta çalıştı ({when}). Bağlantı durumunu VEYRO satırından kontrol edin.");
         if (thisBoot) return new(CheckLevel.Problem, T, "Bu açılışta başlayamadı: " + (problem ?? TaskResult(t.LastResult)));
         if (problem != null) return new(CheckLevel.Warn, T, "Son denemede başlayamadı: " + problem);
         return new(CheckLevel.Warn, T, "Bu açılışta çalışmadı. Bilgisayar uykudan veya hazırda bekletmeden açıldıysa bu normaldir: Windows VEYRO'yu oturum açılırken başlatır.");
@@ -145,16 +186,20 @@ internal static class Diagnose
     /// </summary>
     public static string? StartNote()
     {
-        string? problem = StartProblem(true);
-        if (problem != null) return "Windows açılırken VEYRO başlayamadı: " + problem;
-        if (!RustEngine.AutoStart || GetTickCount64() < 3 * 60 * 1000) return null;
+        if (!RustEngine.AutoStart) return null;
         var t = AutoStartTask();
-        if (t == null || t.LastRun >= BootTime.AddMinutes(-1)) return null;
+        if (t == null || t.LastResult == 0x41303) return null;
+        bool ran = t.LastRun >= BootTime.AddMinutes(-1);
+        if (!ran || t.LastResult == 0 || t.LastResult == 0x41301) return null;
+        if ((DateTime.Now - t.LastRun).TotalSeconds < 90) return null;
         string noted = Path.Combine(DataDir, NotedFile), boot = BootTime.ToString("yyyy-MM-dd HH:mm");
         if (File.Exists(noted) && File.ReadAllText(noted).Trim() == boot) return null;
         Directory.CreateDirectory(DataDir);
         File.WriteAllText(noted, boot);
-        return "\"Windows açılınca başlat\" açık, ama Windows bu açılışta VEYRO'yu başlatmadı. Sorun kontrolü olası nedeni gösterir.";
+        var path = Path.Combine(DataDir, StartProblemFile);
+        string? problem = File.Exists(path) && File.GetLastWriteTime(path) >= t.LastRun.AddSeconds(-2)
+            ? StartProblem(true) : null;
+        return "Windows ile başlatma görevi hata bildirdi. " + (problem ?? TaskResult(t.LastResult));
     }
 
     // ---- files ----
@@ -164,15 +209,24 @@ internal static class Diagnose
         const string T = "VEYRO dosyaları";
         string dir = AppDomain.CurrentDomain.BaseDirectory, list = Path.Combine(dir, "dosyalar.txt");
         if (!File.Exists(list)) return new(CheckLevel.Info, T, "Denetlenemedi: dosya listesi yok (kurulu bir sürüm değil).");
+        return VerifyFiles(dir, File.ReadAllLines(list));
+    }
+
+    internal static CheckItem VerifyFiles(string dir, string[] lines)
+    {
+        const string T = "VEYRO dosyaları";
+        var required = new HashSet<string>(new[] { "VEYRO.exe", "VEYRO.exe.config", "veyro_engine.dll", "WinDivert.dll", "WinDivert64.sys" }, StringComparer.OrdinalIgnoreCase);
+        var invalid = new CheckItem(CheckLevel.Warn, T, "Dosya listesi eksik veya geçersiz. Bütünlük doğrulanamadı.");
+        if (lines.Length != required.Count) return invalid;
         var missing = new List<string>();
         var changed = new List<string>();
         int n = 0;
-        foreach (string line in File.ReadAllLines(list))
+        foreach (string line in lines)
         {
             var p = line.Split(new[] { ' ' }, 2, StringSplitOptions.RemoveEmptyEntries);
-            if (p.Length != 2 || p[0].Length != 64) continue;
+            if (p.Length != 2 || p[0].Length != 64 || !p[0].All(Uri.IsHexDigit)) return invalid;
             string name = p[1].Trim().TrimStart('*');
-            if (name.IndexOfAny(new[] { '\\', '/', ':' }) >= 0) continue;
+            if (!required.Remove(name)) return invalid;
             n++;
             string f = Path.Combine(dir, name);
             if (!File.Exists(f)) missing.Add(name);
@@ -182,7 +236,7 @@ internal static class Diagnose
             return new(CheckLevel.Problem, T, $"Eksik: {string.Join(", ", missing)}. Antivirüs karantinaya almış olabilir; VEYRO'yu yeniden kurun.");
         if (changed.Count > 0)
             return new(CheckLevel.Problem, T, $"Değişmiş: {string.Join(", ", changed)}. Dosya bozulmuş ya da değiştirilmiş; VEYRO'yu resmî sayfasından yeniden kurun.");
-        return new(CheckLevel.Ok, T, $"{n} dosyanın hepsi yerinde ve sağlam.");
+        return new(CheckLevel.Ok, T, $"{n} dosya yerel SHA-256 listesiyle eşleşiyor.");
     }
 
     private static string Sha256(string path)
@@ -206,7 +260,7 @@ internal static class Diagnose
         }
         catch { }
 
-        var hits = new List<string>();
+        var hits = new List<(DateTime Time, string Text, bool Installed)>();
         try
         {
             var scope = new ManagementScope(@"root\Microsoft\Windows\Defender");
@@ -216,25 +270,35 @@ internal static class Diagnose
             using var d = new ManagementObjectSearcher(scope, new ObjectQuery("SELECT ThreatID, InitialDetectionTime, Resources FROM MSFT_MpThreatDetection"));
             foreach (ManagementObject o in d.Get())
             {
-                var ours = ((o["Resources"] as string[]) ?? Array.Empty<string>()).Select(FileName).Where(IsOurs).Distinct().ToList();
+                var resources = (o["Resources"] as string[]) ?? Array.Empty<string>();
+                var ours = resources.Select(FileName).Where(IsOurs).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
                 if (ours.Count == 0 || o["InitialDetectionTime"] is not string at) continue;
                 DateTime when = ManagementDateTimeConverter.ToDateTime(at);
                 if (when < DateTime.Now.AddDays(-30)) continue;
                 threat.TryGetValue(Convert.ToInt64(o["ThreatID"]), out string? name);
-                hits.Add($"{when:dd.MM HH:mm} {string.Join(", ", ours)}{(string.IsNullOrEmpty(name) ? "" : $" ({name})")}");
+                bool installed = resources.Any(r => InstalledResource(r, AppDomain.CurrentDomain.BaseDirectory));
+                hits.Add((when, $"{when:dd.MM HH:mm} {string.Join(", ", ours)} ({name ?? "adı bilinmiyor"})", installed));
             }
         }
         catch { return new(CheckLevel.Info, T, "Windows Defender'ın kayıtları okunamadı; başka bir antivirüs kullanılıyor olabilir." + products); }
 
-        if (hits.Count == 0) return new(CheckLevel.Ok, T, "Defender son 30 günde VEYRO'ya ait bir dosya yakalamamış." + products);
-        return new(CheckLevel.Warn, T, "Defender son 30 günde şunları yakaladı: " + string.Join("; ", hits.Take(4)) +
-                   ". Yukarıda dosyalar sağlam görünüyorsa bunlar eski ya da başka bir kopyaya aittir." + products);
+        if (hits.Count == 0) return new(CheckLevel.Info, T, "Okunabilen son 30 günlük Defender geçmişinde eşleşen kayıt yok." + products);
+        var recent = hits.OrderByDescending(x => x.Installed).ThenByDescending(x => x.Time).Take(3);
+        return new(hits.Any(x => x.Installed) ? CheckLevel.Warn : CheckLevel.Info, T,
+            "Defender geçmişi (30 gün). " + string.Join(" · ", recent.Select(x => (x.Installed ? "Kurulum yolunda " : "Kurulumla eşleştirilemedi ") + x.Text)) +
+            ". Güncel durum için Windows Güvenliği → Koruma geçmişi bölümüne bakın." + products);
+    }
+
+    internal static bool InstalledResource(string resource, string dir)
+    {
+        string name = FileName(resource);
+        return IsOurs(name) && resource.Split('|')[0].Equals("file:_" + Path.Combine(dir, name), StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>A file VEYRO installs, or its installer (other downloads that merely mention WinDivert are not VEYRO's).</summary>
     private static bool IsOurs(string name) =>
         new[] { "VEYRO.exe", "veyro_engine.dll", "WinDivert.dll", "WinDivert64.sys" }.Contains(name, StringComparer.OrdinalIgnoreCase)
-        || name.StartsWith("VEYRO-Kurulum", StringComparison.OrdinalIgnoreCase);
+        || System.Text.RegularExpressions.Regex.IsMatch(name, @"\AVEYRO-Kurulum-[0-9]+\.[0-9]+\.[0-9]+\.exe\z", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
     /// <summary>"file:_C:\...\VEYRO.exe" → "VEYRO.exe": the folder (and the user's name in it) is never shown.</summary>
     private static string FileName(string resource)

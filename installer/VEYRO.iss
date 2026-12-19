@@ -4,7 +4,7 @@
 ; The AppId is the one of the Rust trial: installing this version replaces the trial and 2.1.0 too.
 #define AppName "VEYRO"
 #ifndef AppVersion
-  #define AppVersion "2.5.2"
+  #define AppVersion "2.5.3"
 #endif
 #define Dist "..\artifacts\dist"
 
@@ -79,7 +79,7 @@ Name: "{group}\{cm:UninstallProgram,{#AppName}}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\VEYRO.exe"; WorkingDir: "{app}"; Comment: "Discord'a kesintisiz erişim"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\VEYRO.exe"; Description: "VEYRO'yu şimdi başlat"; Flags: postinstall nowait skipifsilent
+Filename: "{app}\VEYRO.exe"; Description: "VEYRO'yu şimdi başlat"; Flags: postinstall nowait skipifsilent; Check: MayLaunch
 
 [UninstallRun]
 ; Closes a running instance, deletes the tasks, flushes the DNS cache; removes the driver unless another program uses it.
@@ -96,7 +96,30 @@ const
   OldKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{8C2D5E47-1B9A-4F36-A0D8-6E3F71B4C925}_is1';
 
 var
-  OldAutoStart, TasksPageSeen: Boolean;
+  OldAutoStart, TasksPageSeen, FilesVerified: Boolean;
+
+// "Start VEYRO now" (last page) only when the installed files matched the build.
+function MayLaunch: Boolean;
+begin
+  Result := FilesVerified;
+end;
+
+// SHA-256 of an installed file against the value taken from the build at compile time.
+function CheckInstalled(const Name, Expected: String): Boolean;
+var
+  Target: String;
+begin
+  Result := False;
+  Target := ExpandConstant('{app}\') + Name;
+  try
+    if FileExists(Target) then
+      Result := CompareText(GetSHA256OfFile(Target), Expected) = 0;
+  except
+    Result := False;
+  end;
+  if not Result then
+    Log('File verification failed: ' + Name);
+end;
 
 function OldUninstaller: String;
 begin
@@ -111,7 +134,12 @@ function InitializeSetup: Boolean;
 var
   rc: Integer;
 begin
-  Result := True;
+  Result := IsDotNetInstalled(net472, 0);
+  if not Result then
+  begin
+    SuppressibleMsgBox('VEYRO için .NET Framework 4.7.2 veya daha yenisi gerekiyor. Windows Update ile sistemi güncelleyip yeniden deneyin.', mbInformation, MB_OK, IDOK);
+    exit;
+  end;
   // "Start with Windows" was on in the old version? Then offer it switched on here as well.
   OldAutoStart := (OldUninstaller <> '') and
     Exec(ExpandConstant('{sys}\schtasks.exe'), '/Query /TN "VEYRO"', '', SW_HIDE, ewWaitUntilTerminated, rc) and (rc = 0);
@@ -242,6 +270,21 @@ procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssPostInstall then
   begin
+    // The files on disk must be the ones of this build (antivirus quarantine or a broken copy is caught here).
+    // Inno cannot roll back after copying: VEYRO is then not started and no task is created; the message says why.
+    FilesVerified :=
+      CheckInstalled('VEYRO.exe', '{#GetSHA256OfFile(Dist + "\VEYRO.exe")}') and
+      CheckInstalled('VEYRO.exe.config', '{#GetSHA256OfFile(Dist + "\VEYRO.exe.config")}') and
+      CheckInstalled('veyro_engine.dll', '{#GetSHA256OfFile(Dist + "\veyro_engine.dll")}') and
+      CheckInstalled('WinDivert.dll', '{#GetSHA256OfFile(Dist + "\WinDivert.dll")}') and
+      CheckInstalled('WinDivert64.sys', '{#GetSHA256OfFile(Dist + "\WinDivert64.sys")}') and
+      CheckInstalled('dosyalar.txt', '{#GetSHA256OfFile(Dist + "\dosyalar.txt")}');
+    if not FilesVerified then
+    begin
+      SuppressibleMsgBox('Kurulan dosyalar doğrulanamadı. VEYRO başlatılmadı ve başlangıç ayarları yapılmadı.' + #13#10#13#10 +
+        'Windows Güvenliği > Koruma geçmişi bölümüne bakın, sonra kurulumu resmî sayfadan indirip yeniden çalıştırın.', mbError, MB_OK, IDOK);
+      exit;
+    end;
     Enable('noprompt', '--quicklaunch-on', '"Yönetici izni sorma"');
     Enable('autostart', '--autostart-on', '"Windows açılınca başlat"');
   end;

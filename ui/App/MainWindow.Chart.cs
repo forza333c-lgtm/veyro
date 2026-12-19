@@ -248,9 +248,8 @@ public partial class MainWindow
 
     private void Details_Click(object sender, RoutedEventArgs e)
     {
-        var v = typeof(MainWindow).Assembly.GetName().Version;
         // LGPLv3 4(c): where VEYRO shows its copyright, WinDivert's notice and the place of its license are shown too.
-        DetailsVersion.Text = $"VEYRO {v.Major}.{v.Minor}.{v.Build} · {Program.Signature}\nWinDivert © basil00 · LGPLv3 · lisanslar klasörü";
+        DetailsVersion.Text = $"VEYRO {Updater.Current} · {Program.Signature}\nWinDivert © basil00 · LGPLv3 · lisanslar klasörü";
         SlideIn(DetailsPanel, DetailsShift);
         DetailsPanel.UpdateLayout();   // the list needs its width
         ShowEvents(false);

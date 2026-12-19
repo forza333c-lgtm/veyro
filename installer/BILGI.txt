@@ -26,11 +26,15 @@ Ağ trafiği
   sorguyu yapan IP adresini görürler.
 - Çalışan bağlantı yöntemini bulmak için zaman zaman discord.com'a deneme
   bağlantıları açar.
-- Güncellemeler: açılıştan 30 saniye sonra ve 12 saatte bir GitHub'daki resmî
-  sürüm sayfasından küçük bir sürüm bilgisi dosyası indirir. Yeni sürüm varsa
+- Güncellemeler: açılışta ve 12 saatte bir GitHub'daki resmî
+  sürüm sayfasından sürüm bilgisini ve imzasını indirir. Pencere yeniden açılınca
+  (son kontrolden en az bir dakika sonra), elle denetlendiğinde veya başarısız
+  kontrolün ardından da tekrar bakar. Yeni sürüm varsa
   kurulum dosyasını indirir ve geliştiricinin imzasıyla doğrular. Kurulum
   yalnızca siz "Güncelleme hazır"a basıp onaylarsanız yapılır. GitHub bu
-  sırada, her sitede olduğu gibi, IP adresinizi görür; başka bilgi gönderilmez.
+  sırada IP adresinizi ve VEYRO güncelleme isteğini görür. GitHub hesabı,
+  oturum çerezi veya özel depo izni gerekmez. Herkese açık sürüm sayfası:
+  https://github.com/forza333c-lgtm/veyro/releases/latest
 
 Kayıtlar ve veriler
 - VEYRO'nun durumu, saatler ve Discord sunucu adlarını içeren kayıtlar (health.log),

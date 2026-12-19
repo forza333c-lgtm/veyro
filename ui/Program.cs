@@ -19,6 +19,11 @@ internal static class Program
         try { RustEngine.CheckVersion(); }
         catch (Exception ex)
         {
+            if (args.Contains("--background"))
+            {
+                Diagnose.RecordLoadFailure();
+                return 1;
+            }
             MessageBox.Show("VEYRO motoru (veyro_engine.dll) yüklenemedi. VEYRO'yu yeniden kurun.\n\n" + ex.GetBaseException().Message,
                             "VEYRO", MessageBoxButton.OK, MessageBoxImage.Warning);
             return 1;

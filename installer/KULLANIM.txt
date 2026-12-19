@@ -3,11 +3,12 @@
 
 1. Masaüstündeki veya Başlat menüsündeki VEYRO simgesine tıklayın. Kurulumda "her seferinde
    yönetici izni sorma" seçeneği açık bırakıldıysa izin bir daha sorulmaz.
-2. "Bağlantı hazır" yazısını görün.
-3. Discord'u her zamanki gibi açın.
+2. DNS etkinleşince Discord'u her zamanki gibi açın.
+3. "Discord yanıtı bekleniyor" ilk yanıt gelene kadar normaldir. "Discord yanıt verdi"
+   bu oturumda bir sunucu yanıtı görüldüğünü belirtir. Sesli odayı ayrıca kontrol edin.
 
 Pencere
-- Ortadaki halka: mor-mavi = bağlantı hazır, sarı = uyarı, kırmızı = sorun, gri = duraklatıldı.
+- Ortadaki halka: mor-mavi = VEYRO etkin, sarı = uyarı, kırmızı = sorun, gri = duraklatıldı.
 - Bağlantılar: Discord sunucusunun yanıtladığı bağlantı sayısı (ör. 12/12).
   Henüz Discord bağlantısı yoksa "—" görünür; bu "hata yok" değil "test edilmedi" demektir.
 - Sistem sağlığı: İYİ / UYARI / KRİTİK. VEYRO kendini 5 saniyede bir denetler ve geçici
@@ -21,12 +22,14 @@ Pencere
 Arka planda çalışma
 - Pencereyi (X) kapatınca VEYRO görünmeden çalışmaya devam eder.
 - Pencereyi geri getirmek için kısayola tekrar tıklayın.
-- "Windows açılınca başlat": bilgisayar açılınca VEYRO kendiliğinden, pencere açmadan başlar; bağlantı hazır
+- "Windows açılınca başlat": bilgisayar açılınca VEYRO kendiliğinden, pencere açmadan başlar. Sürücü ve DNS etkin
   olunca "VEYRO çalışıyor" bildirimi gelir. Bildirime tıklayınca pencere açılır. Başlayamazsa
-  uyarı penceresi açılmaz; VEYRO'yu bir dahaki açışınızda nedenini bir kez söyler.
+  Kayıtlar > Sorun kontrolü bölümünden Windows görev sonucuna bakabilirsiniz.
 - "Bildirim alanında simge göster": isterseniz saatin yanında küçük bir simge çıkar.
 - "Bağlantı yöntemi": "Otomatik"te bırakın; VEYRO internetinizde çalışan yöntemi kendisi bulur.
-- Güncelleme: yeni sürüm çıkınca VEYRO onu indirip doğrular; pencerenin altında "Güncelleme hazır"
+- Güncelleme: VEYRO açılışta denetler. Alttaki "Güncel · Denetle" ile yeniden bakabilirsiniz.
+  Hata olursa "Tekrar dene"ye basın. Kayıtlar > Sorun kontrolü son durumu gösterir.
+  Yeni sürüm varsa VEYRO indirip doğrular; pencerenin altında "Güncelleme hazır"
   görünür ve bir bildirim gelir. Basıp onaylarsanız kurulur; birkaç saniye Discord bağlantısı kesilebilir.
 - Tamamen kapatmak için: pencerenin altındaki "Tamamen kapat".
 

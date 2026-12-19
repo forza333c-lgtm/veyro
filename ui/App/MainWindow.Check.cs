@@ -12,7 +12,8 @@ namespace Veyro;
 /// </summary>
 public partial class MainWindow
 {
-    private bool _startNoted, _goodbyeAsked;
+    private bool _startNoted, _startChecking, _goodbyeAsked;
+    private string? _pendingStartNote;
 
     /// <summary>From AfterRefresh, once a second while the window is visible.</summary>
     private void WatchStartAndConflict()
@@ -27,19 +28,32 @@ public partial class MainWindow
                 Dispatcher.BeginInvoke(new Action(() => AskGoodbye()));
             }
         }
-        if (!_startNoted)
+        if (_pendingStartNote is { } pending)
         {
+            _pendingStartNote = null;
             _startNoted = true;
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (ConfirmDialog.Ask(this, "VEYRO Windows ile başlamadı", pending, "Sorun kontrolü", "Tamam")) OpenCheck();
+            }));
+        }
+        else if (!_startNoted && !_startChecking)
+        {
+            _startChecking = true;
             // Read off the window's thread, answer back on it (Dispatcher, not await: never depends on the caller's context).
             Task.Run(() =>
             {
                 string? note = null;
                 try { note = Diagnose.StartNote(); } catch { }
-                if (note != null)
-                    Dispatcher.BeginInvoke(new Action(() =>
-                    {
-                        if (ConfirmDialog.Ask(this, "VEYRO Windows ile başlamadı", note, "Sorun kontrolü", "Tamam")) OpenCheck();
-                    }));
+                Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    _startChecking = false;
+                    if (note == null) { _startNoted = true; return; }
+                    // Hidden meanwhile: shown the next time the window is visible (StartNote remembers per boot, so keep the text).
+                    if (!IsVisible) { _pendingStartNote = note; return; }
+                    _startNoted = true;
+                    if (ConfirmDialog.Ask(this, "VEYRO Windows ile başlamadı", note, "Sorun kontrolü", "Tamam")) OpenCheck();
+                }));
             });
         }
     }
@@ -93,7 +107,7 @@ public partial class MainWindow
         {
             List<CheckItem> items;
             try { items = Diagnose.Run(); }
-            catch (Exception ex) { items = new() { new(CheckLevel.Info, "Sorun kontrolü", "Denetlenemedi: " + ex.GetBaseException().Message) }; }
+            catch (Exception) { items = new() { new(CheckLevel.Info, "Sorun kontrolü", "Kontrol tamamlanamadı.") }; }
             Dispatcher.BeginInvoke(new Action(() =>
             {
                 CheckList.Items.Clear();

@@ -28,6 +28,7 @@ internal sealed class TrayIcon : IDisposable
             ContextMenuStrip = menu,
             Visible = true,
         };
+        _icon.BalloonTipClicked += (_, _) => app.ShowMain();
         _icon.MouseClick += (_, e) => { if (e.Button == Forms.MouseButtons.Left) app.ShowMain(); };
     }
 

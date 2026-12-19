@@ -16,6 +16,62 @@ namespace Veyro;
 public partial class MainWindow
 {
     private const int EventCount = 3;
+    private FrameworkElement? _returnFocus;
+
+    private void DesktopReady(object sender, EventArgs e) => FitDesktop(SystemParameters.WorkArea.Size);
+
+    // Keep the page at its design size and shrink the whole window only if it would be clipped.
+    private void FitDesktop(Size area)
+    {
+        double factor = Math.Min(1, Math.Min(area.Width / 800, area.Height / 612));
+        if (factor <= 0) return;
+        Width = Math.Floor(800 * factor);
+        Height = Math.Floor(612 * factor);
+        var chrome = System.Windows.Shell.WindowChrome.GetWindowChrome(this);
+        if (chrome != null && !chrome.IsFrozen) chrome.CaptionHeight = 46 * factor;
+    }
+
+    private void DesktopPageChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (!IsVisible) return;
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, new Action(() =>
+        {
+            if (!IsVisible) return;
+            var active = new[] { HelpPanel, CheckPanel, LogsPanel, MethodPanel, DetailsPanel }
+                .FirstOrDefault(p => p.IsVisible);
+            SetPageFocus(active);
+        }));
+    }
+
+    private void SetPageFocus(Grid? page)
+    {
+        if (page == null)
+        {
+            MainContent.IsEnabled = true;
+            if (_returnFocus != null && _returnFocus.IsEnabled)
+            {
+                System.Windows.Input.FocusManager.SetFocusedElement(this, _returnFocus);
+                _returnFocus.Focus();
+            }
+            _returnFocus = null;
+            return;
+        }
+        if (MainContent.IsEnabled)
+            _returnFocus = System.Windows.Input.FocusManager.GetFocusedElement(this) as FrameworkElement;
+        MainContent.IsEnabled = false;
+        foreach (var panel in new[] { HelpPanel, CheckPanel, LogsPanel, MethodPanel, DetailsPanel })
+            panel.IsEnabled = panel == page || panel.Visibility != Visibility.Visible;
+        var back = page == HelpPanel ? HelpBack : page == CheckPanel ? CheckBack :
+            page == LogsPanel ? LogsBack : page == MethodPanel ? MethodBack : DetailsBack;
+        System.Windows.Input.FocusManager.SetFocusedElement(this, back);
+        back.Focus();
+        if (page == HelpPanel)
+        {
+            var selected = TopicList.Items.OfType<Button>().FirstOrDefault(b => b.Background != Brushes.Transparent);
+            if (selected == null || TopicList.Items.IndexOf(selected) == 0) TopicsScroll.ScrollToTop();
+            else selected.BringIntoView();
+        }
+    }
     private const double EventHeight = 24;
     private readonly List<(LogEntry Entry, FrameworkElement Row)> _events = new();   // newest first
 

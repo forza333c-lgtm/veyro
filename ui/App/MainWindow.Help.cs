@@ -18,11 +18,11 @@ public partial class MainWindow
     private static readonly HelpTopic[] Topics =
     {
         new("discord", "Discord açılmıyor veya yükleme ekranında kalıyor",
-            "VEYRO'da \"Bağlantı hazır\" yazıyorsa sorun büyük ihtimalle Discord uygulamasındadır.",
+            "\"Discord yanıt verdi\" bu oturumda bir sunucudan yanıt alındığını gösterir. Ses ve içerik ayrı ayrı kontrol edilmelidir.",
             new[]
             {
                 "Saatin yanındaki Discord simgesine sağ tıklayıp \"Discord'dan çık\" deyin. Pencereyi X ile kapatmak yetmez.",
-                "VEYRO'da \"Bağlantı hazır\" yazısını görün, sonra Discord'u yeniden açın. Sıra önemlidir: önce VEYRO, sonra Discord.",
+                "Önce VEYRO'yu açın. DNS etkinleşince Discord'u yeniden açın.",
                 "Olmazsa Yardım'ın sol altındaki \"Yenile\" düğmesine basıp Discord'u bir kez daha açın.",
                 "Yine olmazsa Discord'u kapatın, Win+R'ye basıp %appdata%\\discord yazın; Cache, Code Cache ve GPUCache klasörlerini silin.",
                 "Hâlâ açılmıyorsa Discord'u kaldırıp discord.com adresinden yeniden kurun.",
@@ -121,7 +121,7 @@ public partial class MainWindow
             "Masaüstü uygulaması açılmıyorsa tarayıcıdan girebilirsiniz.",
             new[]
             {
-                "VEYRO açıkken ve \"Bağlantı hazır\" yazarken Chrome, Edge veya Firefox'u açın.",
+                "VEYRO açıkken DNS etkinleşince Chrome, Edge veya Firefox'u açın.",
                 "Adres çubuğuna discord.com/app yazın ve hesabınızla giriş yapın.",
                 "Sesli odalar tarayıcıda da çalışır; tarayıcı sorarsa mikrofon iznini verin.",
             },

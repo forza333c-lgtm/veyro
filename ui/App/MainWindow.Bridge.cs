@@ -64,13 +64,16 @@ public partial class MainWindow
         WatchStartAndConflict();                         // MainWindow.Check.cs
         var st = App.Current.ProtectionWanted ? App.Current.Service?.GetStatus() : null;
 
+        if (_look == Look.Warning && st?.Health == HealthLevel.Uyari && !InternetWatch.Offline && StatusTitle.Text == "Bağlantı hazır")
+            StatusTitle.Text = "Bağlantı uyarısı";
         // ---- words, as in the design
         if (_look == Look.Active && st != null)
         {
-            StatusTitle.Text = "Yol açık, bağlantı hazır";
             long failed = st.Resets + st.Unanswered;
-            if (st.Answered + failed > 0)
-                StatusText.Text = failed == 0 ? $"{st.Answered} bağlantı geçti, hepsi ilk denemede" : $"{st.Answered} bağlantı geçti, {Of(failed)} yeniden denendi";
+            StatusTitle.Text = st.Dns != "aktif" ? "DNS bekleniyor" : st.Answered == 0 ? "Discord yanıtı bekleniyor" : "Discord yanıt verdi";
+            StatusText.Text = st.Dns != "aktif" ? "Ağ sürücüsü açık. DNS henüz etkin değil."
+                : st.Answered + failed == 0 ? "VEYRO çalışıyor. Discord'u açabilirsiniz."
+                : $"Bu oturumda {st.Answered} bağlantı yanıtlandı, {failed} bağlantı yanıtlanmadı.";
         }
         if (st != null)
         {
