@@ -5,8 +5,9 @@
 <h1 align="center">VEYRO</h1>
 
 <p align="center">
-  <b>Discord'u her zamanki gibi, sorunsuz açın.</b><br>
-  Tek tıkla açın, Discord'u kendi uygulamasından kullanın. Hesap, şifre ya da ayar gerekmez.
+  <b>Discord’u her zamanki gibi açın.</b><br>
+  VEYRO, Windows 10 ve 11’de Discord’a bağlanmanıza yardımcı olan ücretsiz bir araçtır.<br>
+  Arka planda çalışır. VEYRO için hesap açmanız veya elle ayar yapmanız gerekmez.
 </p>
 
 <p align="center">
@@ -20,44 +21,53 @@
 </p>
 
 <p align="center">
+  <b>VEYRO üzerinde aktif olarak çalışıyoruz. Uygulama düzenli güncellemeler almaya devam edecek.</b><br>
+  <a href="https://github.com/forza333c-lgtm/veyro/issues/new">Hata bildir veya öneri yaz</a> · <a href="https://github.com/forza333c-lgtm/veyro/issues">Bildirimlere göz at</a>
+</p>
+
+<p align="center">
   <img src="docs/images/ekran-ana.png" width="720" alt="VEYRO ana penceresi">
 </p>
 
 ---
+
+## VEYRO’yu birlikte geliştirelim
+
+Deneyiminizi [yeni bir bildirim açarak](https://github.com/forza333c-lgtm/veyro/issues/new) veya [mevcut bir konuya yorum ekleyerek](https://github.com/forza333c-lgtm/veyro/issues) paylaşabilirsiniz. Hangi adımda zorlandığınızı veya neyin işinizi kolaylaştırdığını anlatmanız, sıradaki iyileştirmeleri seçmemize yardımcı oluyor.
 
 ## Neler yapar?
 
 | | |
 |---|---|
 | 🔌 **Tek tık** | VEYRO'yu açın, "Yol açık, bağlantı hazır" yazısını görün, Discord'u her zamanki gibi açın. |
-| 🎙️ **Mesaj ve ses** | Sunucular, mesajlar, görseller ve sesli odalar çalışır. |
+| 🎙️ **Mesaj ve ses** | Discord’da mesajlaşma, görseller ve sesli odalar için gereken bağlantıları destekler. |
 | 🧭 **Kendini ayarlar** | İnternetinizde çalışan bağlantı yöntemini kendisi bulur ve gerekirse değiştirir. |
-| 🌙 **Görünmeden çalışır** | "Windows açılınca başlat" ile bilgisayar açılınca kendiliğinden başlar; pencereyi kapatınca arka planda devam eder. |
-| 📶 **Sorunu söyler** | İnternet koparsa ya da Discord'a bağlanılamazsa pencerede ve Windows bildiriminde açıkça yazar. |
+| 🌙 **Arka planda çalışır** | Pencereyi kapattığınızda çalışmaya devam eder. İsterseniz Windows ile otomatik başlar. |
+| 📶 **Bağlantı uyarıları** | İnternet veya Discord bağlantısında sorun algıladığında durumu gösterir. |
 | 📊 **Son 30 dakika** | Ayrıntılar sayfasında kurulan bağlantılar dakika dakika görünür. |
 | 🩺 **Kendini denetler** | Kayıtlar → "Sorun kontrolü": otomatik başlatma, dosyalar, antivirüs ve benzer programlar tek ekranda. Sonuç yalnızca sizin ekranınızda görünür. |
-| 🔄 **Güncel kalır** | Yeni sürümü kendisi indirir ve imzasını doğrular; siz onaylayınca kurulur. |
+| 🔄 **Güncellemeler** | Yeni sürümü otomatik indirip doğrular. Kurulum için onayınızı bekler. |
 
 ## Kurulum
 
 1. **[Son sürümü indirin](https://github.com/forza333c-lgtm/veyro/releases/latest)** (`VEYRO-Kurulum-….exe`).
-2. Kurulumu çalıştırın. Ağ sürücüsü için yönetici izni istenir; kurulumdaki "her seferinde izin sorma" seçeneği açık kalırsa bir daha sorulmaz.
+2. Kurulumu çalıştırın. Ağ sürücüsünü yüklemek için Windows yönetici izni ister.
 3. Masaüstündeki **VEYRO** simgesine tıklayın, sonra Discord'u açın.
 
-> 64 bit Windows 10 veya 11 gerekir. Eski VEYRO kuruluysa kurulum onu kaldırıp yerine geçer.
+> 64 bit Windows 10 veya 11 gerekir. VEYRO 2.5.0 ve üzeri sürümler yeni güncellemeleri otomatik denetler. Daha eski bir sürüm kullanıyorsanız son sürümü bir kez elle kurun.
 
 ## Ne yapar, neye dokunur?
 
 **Hesap ve veriler**
 - Discord hesabınıza giriş yapmaz, şifre ya da token istemez.
-- Mesajlarınızı ve hesap verilerinizi okumaz. Discord trafiği şifrelidir; VEYRO yalnızca bağlantının hangi Discord sunucusuna gittiğini (alan adını) görür.
+- Mesajlarınızı ve hesap verilerinizi okumaz. Bağlantıyı yönlendirmek için Discord alan adlarını kullanır.
 - VEYRO'nun geliştiricisine veya herhangi bir istatistik/analiz hizmetine veri göndermez.
 
 **Ağ trafiği**
 - Bilgisayardaki programların şifreli bağlantılarının (HTTPS) ilk paketi ve DNS sorguları VEYRO'dan geçer. VEYRO bunlardan yalnızca Discord'a ait olanları değiştirir; diğerlerini değiştirmeden iletir ve kaydetmez. Ayrıca Discord'un sesli bağlantı kurulum paketleri ve Discord sunucularına giden QUIC paketleri işlenir. Bunların dışındaki trafik (ör. oyun trafiği) VEYRO'dan geçmez.
 - Discord adları, doğru adreslere ulaşmak için şifreli DNS ile (Cloudflare 1.1.1.1 / 1.0.0.1, Google 8.8.8.8) çözülür. Bu sunuculara yalnızca Discord alan adları sorulur; her DNS sorgusunda olduğu gibi sorguyu yapan IP adresini görürler.
 - Çalışan bağlantı yöntemini bulmak için zaman zaman discord.com'a deneme bağlantıları açar.
-- **Güncellemeler:** Açılıştan 30 saniye sonra ve 12 saatte bir bu sayfanın Releases bölümünden küçük bir sürüm bilgisi dosyası indirir. Yeni sürüm varsa kurulum dosyasını indirir ve geliştiricinin imzasıyla (RSA-3072) doğrular; imzası tutmayan veya daha eski bir sürüm kurulmaz. Kurulum yalnızca siz onaylarsanız yapılır. GitHub bu sırada, her sitede olduğu gibi, IP adresinizi görür; başka bilgi gönderilmez.
+- **Güncelleme denetimi** açılışta ve uygulama açıkken 12 saatte bir yapılır. VEYRO, [GitHub’daki son sürümün](https://github.com/forza333c-lgtm/veyro/releases/latest) imzalı bilgilerini kontrol eder. Daha yeni bir sürüm bulursa kurulum dosyasını indirir, boyutunu ve SHA-256 özetini doğrular. GitHub bu sırada IP adresinizi ve güncelleme isteğini görür. GitHub hesabı gerekmez.
 - Ağ sürücüsü olarak [WinDivert](https://reqrypt.org/windivert.html) kullanılır; paketler yalnızca VEYRO çalışırken işlenir. Sürücü kullandığı için bazı antivirüsler uyarı gösterebilir.
 
 **Kayıtlar**
@@ -90,7 +100,7 @@ Discord VEYRO'dan önce açıldıysa Discord'u saatin yanındaki simgesinden tam
 <details>
 <summary><b>"İnternet yok" yazıyor</b></summary>
 
-Sorun modem ya da Wi-Fi bağlantısındadır, VEYRO'da değil. İnternet gelince Discord kendiliğinden bağlanır; 1 dakikadan uzun sürerse ve geri gelince Windows bildirimi gelir.
+Önce başka bir siteyi açmayı deneyin. Diğer sitelere de ulaşamıyorsanız internet bağlantınızı, modeminizi veya Wi-Fi ağınızı kontrol edin.
 </details>
 
 <details>
@@ -100,9 +110,17 @@ Sorun modem ya da Wi-Fi bağlantısındadır, VEYRO'da değil. İnternet gelince
 </details>
 
 <details>
-<summary><b>Sorun nasıl bildirilir?</b></summary>
+<summary><b>Yeni sürümü nasıl yüklerim?</b></summary>
 
-VEYRO'da <b>Kayıtlar → Masaüstüne kaydet</b>'e basın; masaüstüne gelen <code>VEYRO-kayitlar-….zip</code> dosyasını <a href="https://github.com/forza333c-lgtm/veyro/issues">Issues</a> sayfasında yeni bir kayıt açıp ekleyin. Paket; Windows sürümünü, VEYRO'nun durumunu, kayıtları ve ayarları içerir ve kullanıcı adınızı, bilgisayar adınızı ve IP adresinizi içermeyecek şekilde hazırlanır. Göndermeden önce açıp içine bakabilirsiniz. Issues sayfası herkese açıktır: oraya eklenen dosyayı herkes görebilir.
+Ana pencerede <b>Güncelleme hazır</b> yazısına tıklayın. <b>Yükle</b> ile kurulumu başlatabilir veya <b>Sonra</b> ile erteleyebilirsiniz. Kurulum sırasında VEYRO yeniden başlar ve bağlantınız kısa süreliğine kesilebilir. Sesli görüşmedeyseniz görüşme sonunu bekleyebilirsiniz.
+</details>
+
+<details>
+<summary><b>Hata veya öneri iletirken ne yazmalıyım?</b></summary>
+
+<a href="https://github.com/forza333c-lgtm/veyro/issues">Mevcut bildirimlere</a> bakın. Aynı konu varsa yorum ekleyin. Yoksa <a href="https://github.com/forza333c-lgtm/veyro/issues/new">yeni bir bildirim açın</a>. Hata bildirirken Windows ve VEYRO sürümünüzü, hangi adımda ne beklediğinizi ve ne olduğunu kısaca yazmanız yeterli. Önerileriniz için de aynı sayfayı kullanabilirsiniz.
+
+<b>Bildirimler herkese açıktır.</b> Kayıt dosyası eklemeniz gerekmez. Dosya veya ekran görüntüsü ekleyecekseniz önce içeriğini kontrol edin ve kişisel bilgilerinizi gizleyin.
 </details>
 
 ## Geliştiriciler için
